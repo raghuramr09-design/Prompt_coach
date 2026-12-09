@@ -52,6 +52,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 select{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;max-width:100%}
 .btn{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:500}
 .btn:hover{border-color:var(--primary)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.btn[hidden]{display:none}
 .btn.main{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
 .btn.main:hover{filter:brightness(1.08)}
 .btn.small{min-height:32px;padding:4px 10px;font-size:14px}
@@ -161,6 +163,7 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
    <optgroup label="Google"><option value="gemini">Gemini</option></optgroup>
    <optgroup label="Not listed"><option value="other">Other / not sure (rough)</option></optgroup></select></label>
   <label>Size limit <select id="ctx"><option value="128000">128K tokens</option><option value="200000" selected>200K tokens</option><option value="1000000">1M tokens</option><option value="32000">32K tokens</option></select></label>
+  <a class="btn" id="fbbtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Give feedback</a>
   <button class="btn" id="theme" type="button">Dark mode</button>
  </div>
 </header>
@@ -266,7 +269,6 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
 <p><strong>Private by design.</strong> Nothing you type or attach is uploaded or stored by this tool. Your AI, size limit and light or dark choice are saved on this device only. Like any website, the page loads its fonts from Google Fonts and its PDF and Excel readers from cdnjs, which can see your IP address.</p>
 <p>Prompt Coach is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
 <p id="donline" hidden>Prompt Coach is free. If it helped you, you can <a id="donlink" href="#" target="_blank" rel="noopener noreferrer">support it here</a>.</p>
-<p id="fbline" hidden>Found a mistake or have an idea? <a id="fblink" href="#" target="_blank" rel="noopener noreferrer">Tell us</a>.</p>
 </footer>
 <script>
 let fileTotal=0;
@@ -841,10 +843,10 @@ document.getElementById('copy').onclick=async()=>{
 };
 
 /* ============ SETTINGS YOU CAN EDIT ============ */
-const FEEDBACK_URL='https://forms.gle/BGy4ys8EZoA2WVLx8'; // paste your Google Form or email link here, for example 'mailto:you@example.com'. Leave empty to hide the line.
+const FEEDBACK_URL='https://forms.gle/BGy4ys8EZoA2WVLx8'; // paste your Google Form or email link here, for example 'mailto:you@example.com'. Leave empty to hide the Give feedback button at the top.
 const DONATE_URL=''; // paste your Buy Me a Coffee, Ko-fi or payment page link here. Leave empty to hide the line.
 if(DONATE_URL){document.getElementById('donlink').href=DONATE_URL;document.getElementById('donline').hidden=false;}
-if(FEEDBACK_URL){document.getElementById('fblink').href=FEEDBACK_URL;document.getElementById('fbline').hidden=false;}
+if(FEEDBACK_URL){const fb=document.getElementById('fbbtn');fb.href=FEEDBACK_URL;fb.hidden=false;}
 /* ============ TABS + THEME ============ */
 document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
   tb.addEventListener('click',()=>{
