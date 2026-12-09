@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt Coach: check your prompt and file size before you send it</title>
+<meta name="description" content="Free tool to write clearer AI prompts and estimate the size (tokens) of your text, PDF, Excel, CSV, JSON and image files for Claude, ChatGPT and Gemini. Everything runs in your browser.">
+<meta name="theme-color" content="#4B2A66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%234B2A66'/%3E%3Crect x='8' y='19' width='28' height='9' rx='2' fill='%23F2B01E'/%3E%3Cpath d='M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5' stroke='%234B2A66' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prompt Coach">
+<meta property="og:description" content="Write a clearer AI prompt and see its size before you send it. Free, private, works with Claude, ChatGPT and Gemini.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- LINK PREVIEW IMAGE: after you publish, add this line inside <head> with your real address, and upload og-image.png next to index.html:
+<meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPO/og-image.png">
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --paper:#F6F4FA;--surface:#FFFFFF;--ink:#231A2E;--muted:#5E536E;--line:#DAD2E6;
+ --primary:#4B2A66;--on-primary:#FFFFFF;--mari:#F2B01E;--mari-soft:#FFF0C7;
+ --good:#17714B;--warn:#8F4B00;--bad:#B3261E;--ins:#CDEEDA;--del:#F8D2CE;--focus:#4B2A66;
+ --f-head:"Bricolage Grotesque","Albert Sans",system-ui,sans-serif;--f-body:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --paper:#150F1D;--surface:#211733;--ink:#F0EAF6;--muted:#B5AAC6;--line:#3A2B50;
+ --primary:#C9A4EE;--on-primary:#1A0F27;--mari:#F5B82E;--mari-soft:#3A2D10;
+ --good:#62D6A0;--warn:#F2AA55;--bad:#FF8F86;--ins:#1F4B37;--del:#5B2B2A;--focus:#C9A4EE;}}
+:root[data-theme="dark"]{
+ --paper:#150F1D;--surface:#211733;--ink:#F0EAF6;--muted:#B5AAC6;--line:#3A2B50;
+ --primary:#C9A4EE;--on-primary:#1A0F27;--mari:#F5B82E;--mari-soft:#3A2D10;
+ --good:#62D6A0;--warn:#F2AA55;--bad:#FF8F86;--ins:#1F4B37;--del:#5B2B2A;--focus:#C9A4EE;}
+*{box-sizing:border-box}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body)}
+h1,h2,h3{font-family:var(--f-head);line-height:1.2;margin:0}
+h2{font-size:22px;font-weight:800;margin-bottom:4px}
+h3{font-size:16px;font-weight:600;margin:16px 0 6px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.note{color:var(--muted);font-size:14px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px 0 14px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:2px}
+select{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;max-width:100%}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--primary)}
+.btn.main{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.small{min-height:32px;padding:4px 10px;font-size:14px}
+
+/* the token ruler */
+.ruler{position:sticky;top:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0 8px}
+.ruler .wrap{display:grid;grid-template-columns:auto 1fr;gap:2px 20px;align-items:end}
+.ruler .num{font-family:var(--f-head);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em;grid-row:1 / span 2}
+.ruler .num small{display:block;font:500 13px var(--f-body);color:var(--muted);letter-spacing:0;margin-top:4px}
+.track{height:16px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;
+ background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1.5px),var(--paper) calc(25% - 1.5px) 25%)}
+.fill{height:100%;width:0;background:var(--mari);transition:width .35s ease;border-right:3px solid var(--primary)}
+.ruler[data-level=mid] .fill{background:#E8801F}
+.ruler[data-level=high] .fill{background:var(--bad)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.cap{font-size:14px;color:var(--ink);grid-column:2}
+#breakdown{grid-column:1 / -1}
+#breakdown:empty{display:none}
+
+/* layout */
+.grid{display:grid;gap:28px 40px;padding-top:24px;padding-bottom:8px;grid-template-areas:"prompt" "side" "start" "files"}
+.grid>*{min-width:0}
+.s-prompt{grid-area:prompt}.s-start{grid-area:start}.s-files{grid-area:files}.s-side{grid-area:side}
+@media (min-width:980px){
+ .grid{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"prompt side" "start side" "files side"}
+ .s-side{position:sticky;top:150px;align-self:start}}
+section>p.lead{margin:0 0 10px;color:var(--muted)}
+
+/* prompt box */
+textarea#t{width:100%;min-height:230px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--surface);resize:vertical;line-height:1.6}
+textarea#t:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#ok{color:var(--muted);font-size:14px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-top:8px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--mari);font-weight:600}
+.panel{padding:14px 2px 0}
+.panel[hidden]{display:none}
+
+/* chips, add-ons */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--primary)}
+.chips button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#boost{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.addon{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer}
+.addon:has(input:checked){border-color:var(--primary);background:color-mix(in srgb,var(--mari) 14%,var(--surface))}
+.addon input{margin-top:4px;accent-color:var(--primary);width:18px;height:18px;flex:none}
+.addon b{display:block;font-weight:600}.addon small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+
+/* form */
+.cols{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.fld{display:block;margin:8px 0;font-size:14px;color:var(--muted)}
+.fld input,.fld textarea,.fld select{display:block;width:100%;padding:9px 10px;margin-top:3px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;color:var(--ink)}
+.fld textarea{height:70px;resize:vertical}
+.check{display:flex;gap:8px;align-items:center;margin:6px 0}.check input{accent-color:var(--primary);width:18px;height:18px}
+pre.pv{white-space:pre-wrap;background:var(--surface);border:1.5px dashed var(--line);padding:12px;border-radius:10px;font:14px/1.55 var(--f-body);margin:6px 0 10px}
+
+/* checklist + tips */
+#score{font-family:var(--f-head);font-weight:800;font-size:20px;margin:6px 0}
+#check{list-style:none;padding:0;margin:6px 0}
+#check li{padding:3px 0 3px 26px;position:relative;font-size:15px}
+#check li::before{content:"";position:absolute;left:2px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+#check li.good::before{background:currentColor;box-shadow:inset 0 0 0 3px var(--paper)}
+#tips{padding-left:18px;margin:10px 0;font-size:15px}#tips li{margin:6px 0}
+.tiplist{margin:6px 0;padding-left:18px;font-size:14px}
+
+/* before / after */
+.ba{border:1.5px solid var(--primary);border-radius:14px;padding:14px;margin:14px 0;background:var(--surface)}
+.ba .box{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:10px;font-size:14px;line-height:1.6;min-height:60px}
+ins{background:var(--ins);text-decoration:none;border-radius:3px}del{background:var(--del);border-radius:3px}
+.key ins,.key del{padding:1px 6px}
+
+/* files */
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--primary);background:color-mix(in srgb,var(--mari) 12%,var(--surface))}
+.drop strong{font-family:var(--f-head);font-size:18px}
+.file{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface);overflow:hidden}
+.file b{word-break:break-all}.file small{color:var(--muted);display:block}
+.file .x{float:right;border:0;background:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1;min-width:32px;min-height:32px}
+.file .x:hover{color:var(--bad)}
+.file .tok{font-family:var(--f-head);font-weight:800;font-size:22px;margin:4px 0}
+.file .dl{font-size:14px;padding:4px 10px;min-height:32px;margin:4px 6px 0 0;border:1.5px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer}
+.file .dl:hover{border-color:var(--primary)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.imgprev{max-width:120px;max-height:80px;border-radius:8px;float:right;margin-left:10px;border:1px solid var(--line)}
+
+footer{padding:24px 16px 40px;color:var(--muted);font-size:13px;max-width:78ch}
+footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
+@media (max-width:600px){
+ .brand h1{font-size:22px}.ruler .num{font-size:32px}.ruler .wrap{gap:2px 14px}
+ .top{padding-top:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="wrap">
+<header class="top">
+ <div class="brand">
+  <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#4B2A66"/><rect x="8" y="19" width="28" height="9" rx="2" fill="#F2B01E"/><path d="M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5" stroke="#4B2A66" stroke-width="2" stroke-linecap="round"/></svg>
+  <div><h1>Prompt Coach</h1><p>Write a clearer prompt. See its size before you send it.</p></div>
+ </div>
+ <div class="ctl">
+  <label>AI you will use <select id="fam">
+   <optgroup label="Claude (Anthropic)"><option value="claude_new">Claude 4.7 and later</option><option value="claude_old">Claude, older models</option></optgroup>
+   <optgroup label="ChatGPT (OpenAI)"><option value="gpt_new">GPT-5 family (newer)</option><option value="gpt_old">GPT-4o / GPT-4.1 (older)</option></optgroup>
+   <optgroup label="Google"><option value="gemini">Gemini</option></optgroup>
+   <optgroup label="Not listed"><option value="other">Other / not sure (rough)</option></optgroup></select></label>
+  <label>Size limit <select id="ctx"><option value="128000">128K tokens</option><option value="200000" selected>200K tokens</option><option value="1000000">1M tokens</option><option value="32000">32K tokens</option></select></label>
+  <button class="btn" id="theme" type="button">Dark mode</button>
+ </div>
+</header>
+</div>
+
+<div class="ruler" id="ruler" data-level="ok" aria-live="polite"><div class="wrap">
+ <div class="num"><span id="mnum">~0</span><small>tokens in total</small></div>
+ <div><div class="track"><div class="fill" id="f"></div></div><div class="ticks" id="ticks"><span>0</span><span></span><span></span><span></span><span></span></div></div>
+ <div id="m" class="cap">0 tokens (estimate)</div>
+ <div id="breakdown" class="note"></div>
+</div></div>
+
+<main class="wrap grid">
+ <section class="s-prompt">
+  <h2>Your prompt</h2>
+  <p class="lead">Type or paste what you want to ask. Everything stays in your browser.</p>
+  <textarea id="t" placeholder="Example: Write a 100-word summary of diabetes for school students, in simple words."></textarea>
+  <div class="actions">
+   <button class="btn main" id="improve" type="button">Improve my prompt</button>
+   <button class="btn" id="copy" type="button">Copy prompt</button>
+   <span id="ok" role="status"></span>
+  </div>
+  <div class="ba" id="ba" style="display:none">
+   <h3 style="margin-top:0">Before and after <span class="note" id="baTok"></span></h3>
+   <div class="cols" style="margin-top:8px"><div><div class="note">Your original</div><div class="box" id="baBefore"></div></div>
+   <div><div class="note">Improved (now in your prompt box)</div><div class="box" id="baAfter"></div></div></div>
+   <p class="note key"><del>removed</del> <ins>added</ins></p>
+   <div id="baChanges"></div>
+   <div class="actions"><button class="btn" id="baRestore" type="button">Restore my original</button><button class="btn" id="baClose" type="button">Close</button></div>
+  </div>
+ </section>
+
+ <aside class="s-side" aria-label="Prompt check">
+  <h2>How clear is it?</h2>
+  <div id="score"></div>
+  <ul id="check"></ul>
+  <ul id="tips"></ul>
+  <p class="note" id="sideEmpty"></p>
+ </aside>
+
+ <section class="s-start">
+  <h2>Need a starting point?</h2>
+  <div class="tabs" role="tablist" aria-label="Ways to start">
+   <button role="tab" type="button" aria-selected="true" data-tab="tp">Templates</button>
+   <button role="tab" type="button" aria-selected="false" data-tab="fm">Fill a form</button>
+   <button role="tab" type="button" aria-selected="false" data-tab="id">Topic ideas</button>
+   <button role="tab" type="button" aria-selected="false" data-tab="bo">Add-ons</button>
+  </div>
+
+  <div class="panel" id="p-tp" role="tabpanel">
+   <label class="fld">Choose a template and it fills the prompt box
+    <select id="tpl"><option value="">Choose a template...</option></select></label>
+   <div id="tpltip" class="note"></div>
+  </div>
+
+  <div class="panel" id="p-fm" role="tabpanel" hidden>
+   <p class="note" style="margin:0">Fill what you know and leave the rest empty. Only the first box is required.</p>
+   <div class="cols"><div>
+    <label class="fld">What should the AI do? (required)<input id="b_task" placeholder="e.g. Write a 60-second video script about diabetes awareness"></label>
+    <label class="fld">Who are you?<input id="b_role" placeholder="e.g. a school teacher"></label>
+    <label class="fld">Why do you need it?<input id="b_goal" placeholder="e.g. to teach students healthy habits"></label>
+    <label class="fld">Who will read or use it?<input id="b_aud" placeholder="e.g. 10th-standard students"></label>
+    <label class="fld">Background or facts the AI should know<textarea id="b_ctx" placeholder="Paste details, numbers, dates, names..."></textarea></label>
+   </div><div>
+    <label class="fld">Length<select id="b_len"><option value="">(not set)</option><option>under 50 words</option><option>under 100 words</option><option>about 150 words</option><option>about 300 words</option><option>about 1 page</option></select></label>
+    <label class="fld">Format<select id="b_fmt"><option value="">(not set)</option><option>a short paragraph</option><option>5 bullet points</option><option>a table</option><option>numbered steps</option><option>a short email</option><option>a checklist</option><option>JSON</option></select></label>
+    <label class="fld">Tone<select id="b_tone"><option value="">(not set)</option><option>friendly</option><option>formal</option><option>simple and clear</option><option>persuasive</option><option>caring and calm</option><option>professional but warm</option></select></label>
+    <label class="fld">An example of what you want<textarea id="b_ex" placeholder="Paste a short sample of the style or result you like"></textarea></label>
+    <label class="fld">Anything to leave out?<input id="b_out" placeholder="e.g. medical jargon, brand names"></label>
+   </div></div>
+   <label class="check"><input type="checkbox" id="b_gap"> Let the AI say &ldquo;I don&rsquo;t know&rdquo; instead of guessing</label>
+   <label class="check"><input type="checkbox" id="b_ask"> Let the AI ask me questions first</label>
+   <label class="fld" style="max-width:340px">Style<select id="b_mode"><option value="plain">Labelled lines (simple)</option><option value="xml">XML tags (for long, mixed content)</option></select></label>
+   <div class="note">Preview</div><pre class="pv" id="b_prev">Type in the first box to see your prompt.</pre>
+   <div class="actions"><button class="btn main" id="b_use" type="button">Use this prompt</button><button class="btn" id="b_clear" type="button">Clear form</button></div>
+  </div>
+
+  <div class="panel" id="p-id" role="tabpanel" hidden>
+   <h3 style="margin-top:0">Pick a subject</h3>
+   <div class="chips" id="cats"></div>
+   <div class="chips" id="topics"></div>
+   <h3>Pick an angle</h3>
+   <div class="chips" id="angles"></div>
+  </div>
+
+  <div class="panel" id="p-bo" role="tabpanel" hidden>
+   <p class="note" style="margin:0 0 8px">Tick one to add a proven line to the end of your prompt. Untick to remove it.</p>
+   <div id="boost"></div>
+  </div>
+ </section>
+
+ <section class="s-files">
+  <h2>Check a file&rsquo;s size</h2>
+  <p class="lead">PDF, Excel, CSV, JSON, text and images. Files are read in your browser and never uploaded.</p>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose files"><strong>Drop files here</strong><br><span class="note">or click to choose. Counts update for the AI you picked above.</span>
+   <input type="file" id="fi" multiple accept=".pdf,.xlsx,.xls,.csv,.json,.txt,.md,.png,.jpg,.jpeg,.webp,.gif,application/pdf,image/*" style="display:none"></div>
+  <div id="files"></div>
+ </section>
+</main>
+
+<noscript><p style="padding:16px;max-width:60ch;margin:0 auto">Prompt Coach needs JavaScript. Please turn it on in your browser and reload this page.</p></noscript>
+<footer class="wrap">All counts are estimates, not exact: every AI uses its own tokenizer, and most do not publish it. Expect roughly &plusmn;20% for English and more for other languages. Image, PDF and file rules follow the published documentation of Anthropic, OpenAI and Google at the time of writing. Limits change, so check your AI&rsquo;s current documentation. Tips are simple rules.
+<p><strong>Private by design.</strong> Nothing you type or attach is uploaded or stored by this tool. Your AI, size limit and light or dark choice are saved on this device only. Like any website, the page loads its fonts from Google Fonts and its PDF and Excel readers from cdnjs, which can see your IP address.</p>
+<p>Prompt Coach is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
+<p id="fbline" hidden>Found a mistake or have an idea? <a id="fblink" href="#" target="_blank" rel="noopener noreferrer">Tell us</a>.</p>
+</footer>
+<script>
+let fileTotal=0;
+const famEl=document.getElementById('fam'),ctxEl=document.getElementById('ctx');
+/* Per-AI rules. Text: characters per token (prose / data). Claude figures follow Anthropic's docs; others follow the vendors' own guidance (about 4 characters per token). */
+const PROFILES={
+ claude_new:{name:'Claude 4.7 and later',vendor:'claude',mult:1.3,prose:3.5,data:3.0,img:'claude_hi'},
+ claude_old:{name:'Claude (older models)',vendor:'claude',mult:1,prose:3.5,data:3.0,img:'claude_std'},
+ gpt_new:{name:'GPT-5 family',vendor:'openai',mult:1,prose:4,data:3.2,img:'oa_patch'},
+ gpt_old:{name:'GPT-4o / GPT-4.1',vendor:'openai',mult:1,prose:4,data:3.2,img:'oa_tile'},
+ gemini:{name:'Gemini',vendor:'gemini',mult:1,prose:4,data:3.2,img:'gem'},
+ other:{name:'Other / not sure',vendor:'other',mult:1,prose:4,data:3.2,img:'oa_patch'}
+};
+try{const sv=localStorage.getItem('pc_ai');if(sv&&PROFILES[sv])famEl.value=sv;}catch(e){}
+const prof=()=>PROFILES[famEl.value]||PROFILES.claude_new;
+const mult=()=>prof().mult,LIMITF=()=>parseInt(ctxEl.value,10);
+const t=document.getElementById('t'),f=document.getElementById('f'),m=document.getElementById('m'),
+      tips=document.getElementById('tips')
+const nonLatin=s=>/[^\u0000-ɏ]/.test(s);
+// kind: 'prose' (~3.5 chars/token), 'data' (CSV/JSON: more symbols, ~3 chars/token), non-Latin scripts ~1.8
+const rawTokens=(s,kind)=>Math.ceil(s.length/(nonLatin(s)?1.8:(kind==='data'?prof().data:prof().prose)));
+const estimate=(s,kind)=>Math.ceil(rawTokens(s,kind)*mult());
+const fmt=n=>n.toLocaleString('en-IN');
+function check(s){
+  const out=[],words=s.trim().split(/\s+/).filter(Boolean).length;
+  if(!words)return out;
+  if(words<15)out.push(['warn','Very short. Add context: who it is for and what you want.']);
+  if(!/(table|bullet|list|paragraph|words|steps|format|json|summary)/i.test(s))
+    out.push(['warn','No output format stated. Say how you want the answer (e.g. "5 bullets", "under 100 words").']);
+  if(!/(you are|act as|audience|for a|i am|i'm)/i.test(s))
+    out.push(['warn','No role or audience. Try "I am a ..." or "Explain for a ...".']);
+  if(!/\?|please|write|explain|create|give|list|summar|compare|translate/i.test(s))
+    out.push(['warn','No clear task. Start with an action word like write, explain, summarise.']);
+  const lines=s.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>30);
+  if(new Set(lines).size<lines.length)out.push(['warn','Some lines are repeated. Remove duplicates to save space.']);
+  if(/\[[^\]]+\]/.test(s))out.push(['warn','Replace the [brackets] with your own details.']);
+  const r=related(s);if(r)out.push(r);
+  if(!out.length)out.push(['good','Looks clear: specific, with a format and a task.']);
+  return out;
+}
+function niceCeil(x){const st=[500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000];return st.find(v=>v>=x)||st[st.length-1];}
+const compact=n=>n>=1e6?(n/1e6)+'M':n>=1000?(Math.round(n/100)/10)+'K':String(n);
+function update(){
+  if(typeof renderBA==='function')renderBA();
+  const pn=estimate(t.value),n=pn+fileTotal,LIMIT=LIMITF(),pct=Math.min(100,n/LIMIT*100);
+  const scaleMax=Math.min(LIMIT,niceCeil(Math.max(500,n*1.3)));
+  f.style.width=Math.min(100,n/scaleMax*100)+'%';
+  const rul=document.getElementById('ruler');rul.dataset.level=pct>80?'high':pct>50?'mid':'ok';
+  document.getElementById('mnum').textContent='~'+fmt(n);
+  document.getElementById('ticks').innerHTML=[0,1,2,3,4].map(i=>'<span>'+compact(Math.round(scaleMax*i/4))+'</span>').join('');
+  m.textContent='~'+fmt(n)+' tokens in total (estimate) · '+(pct>0&&pct<1?'under 1':Math.round(pct))+'% of '+fmt(LIMIT)+(pct>80?' · close to the limit':'');
+  const imgs=files.filter(z=>z.w);let warn='';
+  if(imgs.length>20&&prof().vendor==='claude')warn=' Warning: more than 20 images in one message is over the claude.ai limit (applies to Claude only).'+(imgs.some(z=>Math.max(z.w,z.h)>3000)?' With more than 20 images, each must be 3,000 px or smaller on both sides.':'');
+  document.getElementById('breakdown').textContent=fileTotal?('Prompt: ~'+fmt(pn)+' · Files: ~'+fmt(fileTotal)+'. Leave room for the answer (often 1,000-8,000 tokens).'+warn):'';
+  const hasText=t.value.trim().length>0;
+  document.getElementById('sideEmpty').textContent=hasText?'':'Start typing and your checklist and tips will appear here.';
+  const chk=t.value.replace(/^.*\[[^\]]+\].*$/gm,''); // lines with unfilled [brackets] do not count
+  const res=CHECKS.map(([n,fn])=>[n,hasText&&fn(chk)]);
+  const got=res.filter(r=>r[1]).length;
+  document.getElementById('score').textContent=hasText?('Prompt strength: '+got+' / '+CHECKS.length):'';
+  document.getElementById('check').innerHTML=hasText?res.map(([n,ok])=>`<li class="${ok?'good':'warn'}">${n}</li>`).join(''):'';
+  tips.innerHTML=check(t.value).concat(hasText?trendTips(t.value):[]).map(([c,x])=>`<li class="${c}">${x}</li>`).join('');
+}
+
+const LIB={
+ "Health":{topics:["Diabetes","Blood pressure","Healthy eating","Sleep","Stress","Exercise"],
+   angles:["symptoms to watch for","causes and risk factors","prevention tips","common myths","daily habits that help","when to see a doctor"]},
+ "Study":{topics:["Photosynthesis","Fractions","Indian history","English grammar","Climate change","Computers basics"],
+   angles:["simple explanation with an example","5 quiz questions with answers","a summary for revision","common mistakes","a short memory trick","real-life uses"]},
+ "Stories":{topics:["A moral story","A village tale","A story about honesty","A story about kindness","A children's bedtime story"],
+   angles:["a 7-scene outline","character descriptions","a strong ending with a moral","dialogue for the key scene","a title and one-line summary"]},
+ "Work":{topics:["A job application","A project update","A meeting summary","A customer reply","A small business idea"],
+   angles:["a short, polite email","3 key points only","a step-by-step plan","pros and cons","a checklist to follow"]},
+ "Social":{topics:["An awareness post","A WhatsApp message","A video script","A speech","A poster slogan"],
+   angles:["a 60-second script","a catchy opening line","a call to action","3 hashtag ideas","a version in simple language"]}
+};
+
+const BOOST=[
+ ["Admit gaps","If you are not sure or the information is missing, say \"I don't know\" or \"not stated\" instead of guessing."],
+ ["Ask me first","Before answering, ask me up to 3 questions if anything important is unclear."],
+ ["Quote first","First quote the exact lines from my text that matter, then answer using only those quotes."],
+ ["Think, then verify","Think carefully before answering. Before you finish, check your answer against my requirements."],
+ ["Draft, critique, revise","Write a first draft, list 3 weaknesses in it, then give an improved final version."],
+ ["Show your assumptions","List any assumptions you made, so I can correct them."],
+ ["Real-world check","Make it realistic: include real limits, costs, time and risks, not only the ideal case."],
+ ["Plain language","Use simple everyday words. Explain any technical term in a few words."],
+ ["Give a sample","Include one short example of the result I should expect."]
+];
+const boostEl=document.getElementById('boost');
+BOOST.forEach(([n,line],i)=>{
+  const l=document.createElement('label');l.className='addon';
+  const c=document.createElement('input');c.type='checkbox';
+  c.onchange=()=>{
+    if(c.checked){ if(!t.value.includes(line)) t.value=(t.value.trimEnd()+'\n'+line).trim(); }
+    else t.value=t.value.replace('\n'+line,'').replace(line,'').trim();
+    update();
+  };
+  const sp=document.createElement('span');const bb=document.createElement('b');bb.textContent=n;const sm=document.createElement('small');sm.textContent=line;sp.append(bb,sm);l.append(c,sp);boostEl.append(l);
+});
+const CHECKS=[
+ ["Clear action (write, explain, compare...)",s=>/\b(write|explain|summar|compare|list|create|draft|translate|rewrite|plan|give|make|change|fix|review|ask)/i.test(s)],
+ ["Purpose or reason (why you need it)",s=>/(because|so that|so i can|in order to|purpose|goal|i need|i want to|for a|for my)/i.test(s)],
+ ["Audience or your role",s=>/(i am|i'm|my role|audience|for a |for my |for beginners|for students|reader)/i.test(s)],
+ ["Length or format (words, bullets, table)",s=>/(\bunder \d+|\d+\s*(words|bullets|points|lines|sentences|scenes|steps)|table|bullet|paragraph|json|format)/i.test(s)],
+ ["Real details (names, dates, numbers, your text)",s=>/\d/.test(s)&&s.split(/\s+/).length>12],
+ ["Permission to say \"I don't know\"",s=>/(i don't know|not sure|not stated|do not guess|don't guess|instead of guessing)/i.test(s)],
+ ["An example of what you want",s=>/(for example|e\.g\.|such as|example:|<example)/i.test(s)]
+];
+function wordCount(s){return s.trim().split(/\s+/).filter(Boolean).length;}
+function trendTips(s){
+  const o=[];
+  if(/\b(can you|could you|would you)\s+(please\s+)?(suggest|recommend|advise)/i.test(s))
+    o.push(['warn','"Can you suggest..." gets suggestions. If you want the work done, say "Change this..." or "Write...".']);
+  if(/\b(don'?t|do not|never|avoid|no )\b/i.test(s))
+    o.push(['warn','Say what TO do instead of what NOT to do. Example: "Write in short paragraphs" beats "Don\'t use bullets".']);
+  if(/\b(CRITICAL|MUST|ALWAYS|NEVER|IMPORTANT)\b/.test(s))
+    o.push(['warn','ALL-CAPS commands can make an AI over-react. Calm wording with a reason works better: "Use X because Y".']);
+  if(/you are (a |an )?(world|best|famous|renowned|top|expert)/i.test(s))
+    o.push(['warn','Skip big personas. Name the viewpoint you need: "Review this for budget risks".']);
+  if(wordCount(s)>1500&&!/(\?|please|summar|answer|explain)[^\n]*$/i.test(s.slice(-300)))
+    o.push(['warn','Long text: paste the documents first and put your question at the END. This improves answers.']);
+  if(wordCount(s)>40&&!/\n/.test(s))
+    o.push(['warn','Long prompt in one block. Separate instructions, background and your text with blank lines or labels like <instructions> and <text>.']);
+  return o;
+}
+let cat=null,topic=null;
+const catsEl=document.getElementById('cats'),topEl=document.getElementById('topics'),angEl=document.getElementById('angles');
+const chip=(label,on,fn)=>{const b=document.createElement('button');b.textContent=label;if(on)b.className='on';b.onclick=fn;return b;};
+function renderPicker(){
+  catsEl.innerHTML='';topEl.innerHTML='';angEl.innerHTML='';
+  Object.keys(LIB).forEach(c=>catsEl.append(chip(c,c===cat,()=>{cat=c;topic=null;renderPicker();})));
+  if(cat)LIB[cat].topics.forEach(x=>topEl.append(chip(x,x===topic,()=>{topic=x;renderPicker();})));
+  if(cat&&topic)LIB[cat].angles.forEach(a=>angEl.append(chip(a,false,()=>{
+    t.value='I am a [your role]. Write '+a+' about "'+topic+'" for [audience]. Keep it under [100] words in a [friendly] tone. Format: [5 bullets / short paragraphs].';
+    update();t.focus();})));
+}
+function related(s){ // suggest subjects/angles when the typed text already mentions a known topic
+  const low=s.toLowerCase();
+  for(const c in LIB)for(const x of LIB[c].topics)
+    if(low.includes(x.toLowerCase().replace(/^an? /,''))){
+      const missing=LIB[c].angles.filter(a=>!low.includes(a.split(' ')[0]));
+      return ['good','You mention "'+x+'". Ideas to add: '+missing.slice(0,3).join(' · ')+'.'];
+    }
+  return null;
+}
+renderPicker();
+
+/* ============ FILE TOKEN CHECKER ============ */
+const LIBS={
+ pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'],
+ xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js']
+};
+const loaded={};
+function loadLib(name){
+  if(loaded[name])return loaded[name];
+  loaded[name]=new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src=LIBS[name][0];
+    sc.onload=()=>res();sc.onerror=()=>{delete loaded[name];rej(new Error('Could not load the '+name.toUpperCase()+' reader. Check your internet connection and try again.'));};
+    document.head.append(sc);
+  });
+  return loaded[name];
+}
+const PDF_TEXT_TO_IMG=1568; // max visual tokens per page image (Claude docs)
+const files=[]; // {id,name,size,kind,tokens,low,high,lines[],tips[],dl}
+let fid=0;
+const filesEl=document.getElementById('files'),drop=document.getElementById('drop'),fi=document.getElementById('fi');
+drop.onclick=()=>fi.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')fi.click();};
+fi.onchange=()=>{handleFiles([...fi.files]);fi.value='';};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
+
+const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n>1048576*10?0:1)+' MB';
+function readText(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f);});}
+function readBuf(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(f);});}
+function parseCSV(text){ // small RFC-4180 style parser
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c==='"')q=true;
+    else if(c===','){row.push(cur);cur='';}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cur);rows.push(row);row=[];cur=''; }
+    else cur+=c;}
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+const toCSV=rows=>rows.map(r=>r.map(v=>/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',')).join('\n');
+function cleanRows(rows){ // drop empty rows and empty columns, trim spaces
+  rows=rows.map(r=>r.map(v=>String(v==null?'':v).trim()));
+  rows=rows.filter(r=>r.some(v=>v!==''));
+  const w=Math.max(0,...rows.map(r=>r.length));const keep=[];
+  for(let c=0;c<w;c++)if(rows.some(r=>(r[c]||'')!==''))keep.push(c);
+  return rows.map(r=>keep.map(c=>r[c]||''));
+}
+function sheetStats(rows){const w=Math.max(0,...rows.map(r=>r.length));return rows.length+' rows × '+w+' columns';}
+
+async function analyse(file){
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const info={id:++fid,name:file.name,size:file.size,kind:ext,tokens:0,lines:[],tips:[],dl:null,file:file};
+  if(ext==='pdf'){
+    await loadLib('pdf');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc=await pdfjsLib.getDocument({data:new Uint8Array(await readBuf(file))}).promise;
+    let text='',empty=0;
+    if(file._pdf){text=file._pdf.text;empty=file._pdf.empty;}
+    else for(let i=1;i<=doc.numPages;i++){
+      const pg=await doc.getPage(i),c=await pg.getTextContent();
+      const pt=c.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();
+      if(pt.length<20)empty++;
+      text+=pt+'\n';
+    }
+    file._pdf={text,empty};
+    const textTok=estimate(text,'prose'),vd=prof().vendor,np=doc.numPages;
+    info.pages=np;
+    info.lines.push(np+' pages · text found on '+(np-empty)+' pages');
+    if(vd==='claude'){
+      const imgPages=Math.min(np,100);
+      info.low=textTok; info.high=textTok+Math.ceil(imgPages*PDF_TEXT_TO_IMG);info.tokens=info.high;
+      info.lines.push('Text only: ~'+fmt(info.low)+' tokens · With page images (up to 100 pages): up to ~'+fmt(info.high)+' tokens');
+      info.tips.push('Estimate uses the higher figure so you are not surprised. Claude reads both the text and an image of each page.');
+      if(empty>0)info.tips.push(empty+' page(s) have little or no readable text. If this is a scanned PDF, the text count is too low: Claude will rely on the page images.');
+      if(np>100)info.tips.push('Over 100 pages: claude.ai reads text only after page 100, and the API allows up to 100 pages on models with a context window under 1M tokens. Consider splitting the file.');
+      if(np>1000)info.tips.push('Over 1,000 pages: claude.ai rejects uploads this large. Split it.');
+    }else if(vd==='gemini'){
+      info.tokens=np*258;info.low=info.tokens;
+      info.lines.push('About 258 tokens per page × '+np+' pages = ~'+fmt(info.tokens)+' tokens');
+      info.tips.push('Gemini counts each PDF page at about 258 tokens. For Gemini 3, the text inside the PDF is extracted and not billed; only the page images count.');
+      if(np>1000)info.tips.push('Over 1,000 pages: Gemini accepts up to 1,000 pages (50 MB) per request. Split it.');
+      if(file.size>50*1048576)info.tips.push('Over 50 MB: Gemini accepts PDFs up to 50 MB. Compress or split it.');
+    }else{
+      info.tokens=textTok;info.low=textTok;
+      info.lines.push('Text only: ~'+fmt(textTok)+' tokens');
+      if(vd==='openai'){
+        info.tips.push('In ChatGPT, text-only PDFs are fully analysed. For PDFs that mix text and images, only the text is analysed; images inside are not.');
+        if(empty>0)info.tips.push(empty+' page(s) have little or no readable text. ChatGPT does not support image-only (scanned) PDFs. Run OCR first.');
+        if(textTok>2000000)info.tips.push('Over about 2 million tokens: ChatGPT limits text and document files to 2M tokens each. Split the file.');
+        info.tips.push('The API can also read page images, which adds tokens. Check OpenAI\'s current file-input guide if you use the API.');
+      }else{
+        info.tips.push('This counts the text only. Some AIs also read an image of each page, which adds tokens. Check your AI\'s PDF rules.');
+        if(empty>0)info.tips.push(empty+' page(s) have little or no readable text. If this is a scanned PDF, the real count may be different.');
+      }
+    }
+    info.tips.push('Tip: send only the pages you need to save tokens.');
+  }
+  else if(ext==='xlsx'||ext==='xls'){
+    await loadLib('xlsx');
+    const wb=XLSX.read(await readBuf(file),{type:'array'});
+    let all='',total=0,cleanAll=[];
+    wb.SheetNames.forEach(n=>{
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+      const raw=toCSV(rows.map(r=>r.map(v=>String(v))));
+      const cl=cleanRows(rows),cleaned=toCSV(cl);
+      const tk=estimate(raw,'data'),tc=estimate(cleaned,'data');
+      total+=tk; all+=cleaned+'\n'; cleanAll.push('## Sheet: '+n+'\n'+cleaned);
+      info.lines.push('Sheet "'+n+'": '+sheetStats(rows)+' → ~'+fmt(tk)+' tokens'+(tc<tk?' (≈'+fmt(tc)+' after removing empty rows/columns)':''));
+    });
+    info.tokens=total; info.low=total;
+    info.tips.push('This counts the cell text only: formulas show their results; charts and images are not counted.');
+    info.tips.push('Send only the sheets and columns you need. Wide sheets with many empty columns waste tokens.');
+    if(prof().vendor==='claude')info.tips.push('On claude.ai, Excel files need "code execution and file creation" turned on in your account settings.');
+    info.dl={label:'Download cleaned CSV text',name:file.name.replace(/\.[^.]+$/,'')+'_clean.txt',text:cleanAll.join('\n\n')};
+  }
+  else if(ext==='csv'){
+    const text=await readText(file),rows=parseCSV(text),cl=cleanRows(rows),cleaned=toCSV(cl);
+    const tk=estimate(text,'data'),tc=estimate(cleaned,'data');
+    info.tokens=tk;info.low=tc;
+    info.lines.push(sheetStats(rows)+' · ~'+fmt(tk)+' tokens');
+    if(tc<tk*0.97){info.tips.push('Removing empty rows/columns and extra spaces would save about '+fmt(tk-tc)+' tokens ('+Math.round((1-tc/tk)*100)+'%).');
+      info.dl={label:'Download cleaned CSV',name:file.name.replace(/\.csv$/i,'')+'_clean.csv',text:cleaned};}
+    if(rows.length>1)info.tips.push('Tip: for a big table, send the header plus 20–50 sample rows first and ask the AI to design the analysis. Then run it on the full file.');
+  }
+  else if(ext==='json'){
+    const text=await readText(file);let obj;
+    try{obj=JSON.parse(text);}catch(e){info.tokens=estimate(text,'data');info.lines.push('~'+fmt(info.tokens)+' tokens');info.tips.push('This file is not valid JSON ('+e.message+'). Fix it before sending: the AI may misread it.');return info;}
+    const min=JSON.stringify(obj),tk=estimate(text,'data'),tm=estimate(min,'data');
+    info.tokens=tk;info.low=tm;
+    const items=Array.isArray(obj)?obj.length+' items':(obj&&typeof obj==='object'?Object.keys(obj).length+' top-level keys':'single value');
+    info.lines.push(items+' · ~'+fmt(tk)+' tokens as uploaded · ~'+fmt(tm)+' tokens minified');
+    if(tm<tk*0.95){info.tips.push('Minifying (removing spaces and line breaks) would save about '+fmt(tk-tm)+' tokens ('+Math.round((1-tm/tk)*100)+'%).');
+      info.dl={label:'Download minified JSON',name:file.name.replace(/\.json$/i,'')+'.min.json',text:min};}
+    info.tips.push('Tip: remove fields the AI does not need, and shorten very long repeated key names.');
+  }
+  else if(['png','jpg','jpeg','webp','gif'].includes(ext)){
+    const url=URL.createObjectURL(file);
+    const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('This image could not be opened.'));i.src=url;});
+    const W=im.naturalWidth,H=im.naturalHeight;
+    const P=prof(),vd=P.vendor,cur=imgCalc(P.img,W,H);
+    info.tokens=cur.tok;info.preview=url;info.w=W;info.h=H;info.low=cur.tok;
+    info.lines.push(W+' × '+H+' px · ~'+fmt(cur.tok)+' tokens ('+P.name+')'+(cur.resized?' · shrunk to about '+cur.w+' × '+cur.h+' before counting':''));
+    if(vd==='claude'){
+      const hi=imgCalc('claude_hi',W,H),st=imgCalc('claude_std',W,H);
+      info.lines.push('Older Claude models: ~'+fmt(st.tok)+' tokens · Claude 4.7 and later: ~'+fmt(hi.tok)+' tokens');
+      if(Math.max(W,H)>8000)info.tips.push('Over 8,000 px on a side: Claude rejects images this large. Shrink it.');
+      if(file.size>10*1048576)info.tips.push('Over 10 MB: this is above the image file limit on claude.ai and the API.');
+      if(P.img==='claude_hi'&&hi.tok>st.tok*1.3)info.tips.push('High-resolution handling uses up to about 3× the tokens of older models. If you do not need fine detail, shrink the image.');
+    }else if(vd==='openai'){
+      if(file.size>20*1048576)info.tips.push('Over 20 MB: ChatGPT limits images to 20 MB each.');
+      if(P.img==='oa_tile')info.tips.push('Counted at high detail (85 base tokens + 170 per 512 px tile). Low detail costs a flat 85 tokens but loses fine detail.');
+      else info.tips.push('Counted at high detail: 32 px patches × 1.2, up to 2,500 patches. Newer GPT models may use other multipliers; check OpenAI\'s calculator.');
+    }else if(vd==='gemini'){
+      info.tips.push('Gemini counts 258 tokens for images up to 384 px, and 258 per 768 px tile for larger ones. Google crops and scales, so the real figure can differ a little, and Gemini 3 has settings that change image cost.');
+    }else{
+      info.tips.push('Rough estimate only: pick your AI above for its own rules.');
+    }
+    if(ext==='gif')info.tips.push('Animated GIFs: most AIs use only the first frame.');
+    info.extra=d=>{
+      const row=document.createElement('div');row.className='row';row.style.marginTop='6px';
+      const sel=document.createElement('select');
+      [1568,1200,1000,768,512].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent='Shrink to '+v+' px';if(v===1000)o.selected=true;sel.append(o);});
+      const note=document.createElement('span');note.className='note';
+      const btn=document.createElement('button');btn.className='dl';btn.textContent='Download smaller copy';
+      const calc=()=>{const e=parseInt(sel.value,10),sc=Math.min(1,e/Math.max(W,H)),w2=Math.max(1,Math.round(W*sc)),h2=Math.max(1,Math.round(H*sc));
+        const r=imgCalc(P.img,w2,h2);
+        note.textContent=sc<1?('→ '+w2+' × '+h2+' px, ~'+fmt(r.tok)+' tokens (saves '+Math.max(0,Math.round((1-r.tok/cur.tok)*100))+'%)'):'Already smaller than this.';
+        return {w2,h2,sc};};
+      sel.onchange=calc;calc();
+      btn.onclick=()=>{const {w2,h2}=calc();const cv=document.createElement('canvas');cv.width=w2;cv.height=h2;
+        const cx=cv.getContext('2d');cx.drawImage(im,0,0,w2,h2);
+        const png=ext==='png';cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+          a.download=file.name.replace(/\.[^.]+$/,'')+'_'+sel.value+'px.'+(png?'png':'jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);},png?'image/png':'image/jpeg',0.9);};
+      row.append(sel,note,btn);d.append(row);
+    };
+  }
+  else { // txt, md, others
+    const text=await readText(file);
+    info.tokens=estimate(text,'prose');info.low=info.tokens;
+    info.lines.push(fmt(text.length)+' characters · ~'+fmt(info.tokens)+' tokens');
+  }
+  const vdr=prof().vendor;
+  if(vdr==='claude'&&file.size>30*1048576)info.tips.push('This file is over 30 MB. Claude.ai Project files are limited to 30 MB each; chat uploads allow up to 500 MB.');
+  if(vdr==='openai'){
+    if(file.size>512*1048576)info.tips.push('Over 512 MB: ChatGPT rejects files this large.');
+    if((ext==='csv'||ext==='xlsx'||ext==='xls')&&file.size>50*1048576)info.tips.push('ChatGPT limits spreadsheets and CSV files to about 50 MB.');
+    if(['txt','md','json'].includes(ext)&&info.tokens>2000000)info.tips.push('Over about 2 million tokens: ChatGPT limits text and document files to 2M tokens each.');
+  }
+  return info;
+}
+async function handleFiles(list){
+  for(const f of list){
+    const card={id:'p'+(++fid),name:f.name,pending:true,big:f.size>8*1048576};files.push(card);renderFiles();
+    try{const info=await analyse(f);files[files.indexOf(card)]=info;}
+    catch(e){files[files.indexOf(card)]={id:card.id,name:f.name,size:f.size,error:e.message||String(e),tokens:0};}
+    renderFiles();
+  }
+}
+function renderFiles(){
+  fileTotal=files.reduce((a,x)=>a+(x.tokens||0),0);
+  filesEl.innerHTML='';
+  files.forEach(x=>{
+    const d=document.createElement('div');d.className='file';
+    const rm=document.createElement('button');rm.className='x';rm.textContent='×';rm.title='Remove';
+    rm.onclick=()=>{files.splice(files.indexOf(x),1);renderFiles();};
+    d.append(rm);
+    if(x.preview){const im=document.createElement('img');im.src=x.preview;im.className='imgprev';im.alt='';d.append(im);}
+    const h=document.createElement('b');h.textContent=x.name;d.append(h);
+    if(x.size!=null){const sm=document.createElement('small');sm.textContent=mb(x.size)+(x.kind?' · '+x.kind.toUpperCase():'');d.append(sm);}
+    if(x.pending){const p=document.createElement('small');p.textContent=(x.big?'Reading a large file. This can take a minute, so please keep this page open...':'Reading file...');d.append(p);}
+    else if(x.error){const p=document.createElement('small');p.className='bad';p.textContent='Could not read this file: '+x.error;d.append(p);}
+    else{
+      const tk=document.createElement('div');tk.className='tok';tk.textContent='~'+fmt(x.tokens)+' tokens';d.append(tk);
+      x.lines.forEach(l=>{const p=document.createElement('small');p.textContent=l;d.append(p);});
+      if(x.tips.length){const ul=document.createElement('ul');ul.className='warn tiplist';
+        x.tips.forEach(t0=>{const li=document.createElement('li');li.textContent=t0;ul.append(li);});d.append(ul);}
+      if(x.extra)x.extra(d);
+      if(x.dl){const b=document.createElement('button');b.className='dl';b.textContent=x.dl.label;
+        b.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x.dl.text],{type:'text/plain'}));a.download=x.dl.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};d.append(b);}
+    }
+    filesEl.append(d);
+  });
+  update();
+}
+famEl.onchange=async()=>{
+  try{localStorage.setItem('pc_ai',famEl.value);}catch(e){}
+  if(famEl.value==='gemini')ctxEl.value='1000000';else if(famEl.value.startsWith('claude'))ctxEl.value='200000';
+
+  for(let i=0;i<files.length;i++){const x=files[i];if(!x.file)continue;
+    try{files[i]=await analyse(x.file);}catch(e){}}
+  renderFiles();};ctxEl.onchange=update;
+
+/* ============ IMAGE TOKENS (Claude vision docs: tokens = ceil(w/28) x ceil(h/28) after resize) ============ */
+function imgTokens(w,h,maxEdge,maxTok){
+  const fit=(W,H)=>Math.ceil(W/28)*Math.ceil(H/28);
+  if(Math.max(w,h)<=maxEdge&&fit(w,h)<=maxTok)return {w,h,tok:fit(w,h),resized:false};
+  let lo=0,hi=1;
+  for(let i=0;i<40;i++){const sc=(lo+hi)/2,ww=Math.max(1,Math.floor(w*sc)),hh=Math.max(1,Math.floor(h*sc));
+    if(Math.max(ww,hh)<=maxEdge&&fit(ww,hh)<=maxTok)lo=sc;else hi=sc;}
+  const W=Math.max(1,Math.floor(w*lo)),H=Math.max(1,Math.floor(h*lo));
+  return {w:W,h:H,tok:fit(W,H),resized:true};
+}
+
+/* Image tokens for every AI. All are estimates from each vendor's published rules. */
+function patchTokens(w,h,maxEdge,maxPatches,mul){
+  const pc=(W,H)=>Math.ceil(W/32)*Math.ceil(H/32);
+  let lo=0,hi=Math.min(1,maxEdge/Math.max(w,h));
+  let W=w,H=h;
+  if(pc(Math.floor(w*hi),Math.floor(h*hi))>maxPatches){
+    let a=0,b=hi;for(let i=0;i<40;i++){const sc=(a+b)/2;if(pc(Math.max(1,Math.floor(w*sc)),Math.max(1,Math.floor(h*sc)))<=maxPatches)a=sc;else b=sc;}
+    hi=a;}
+  W=Math.max(1,Math.floor(w*hi));H=Math.max(1,Math.floor(h*hi));
+  return {w:W,h:H,tok:Math.ceil(pc(W,H)*mul),resized:(W!==w||H!==h)};
+}
+function tileTokens(w,h,base,per){ // GPT-4o / GPT-4.1 style, high detail
+  let W=w,H=h;
+  const f=Math.min(1,2048/Math.max(W,H));W=Math.floor(W*f);H=Math.floor(H*f);
+  if(Math.min(W,H)>768){const g=768/Math.min(W,H);W=Math.floor(W*g);H=Math.floor(H*g);}
+  const tiles=Math.ceil(W/512)*Math.ceil(H/512);
+  return {w:Math.max(1,W),h:Math.max(1,H),tok:base+tiles*per,resized:(W!==w||H!==h)};
+}
+function imgCalc(key,w,h){
+  switch(key){
+    case 'claude_hi':return imgTokens(w,h,2576,4784);
+    case 'claude_std':return imgTokens(w,h,1568,1568);
+    case 'oa_patch':return patchTokens(w,h,2048,2500,1.2);
+    case 'oa_tile':return tileTokens(w,h,85,170);
+    case 'gem':{ // Gemini: 258 tokens if both sides <=384 px, else 768x768 tiles of 258 tokens (approximate)
+      if(w<=384&&h<=384)return {w,h,tok:258,resized:false};
+      return {w,h,tok:Math.ceil(w/768)*Math.ceil(h/768)*258,resized:false};}
+  }
+  return patchTokens(w,h,2048,2500,1.2);
+}
+
+/* ============ PROMPT BUILDER ============ */
+const $=id=>document.getElementById(id);
+const BF=['b_task','b_role','b_goal','b_aud','b_ctx','b_len','b_fmt','b_tone','b_ex','b_out','b_gap','b_ask','b_mode'];
+function buildPrompt(){
+  const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim();};
+  const task=v('b_task');if(!task)return '';
+  const role=v('b_role'),goal=v('b_goal'),aud=v('b_aud'),ctx=v('b_ctx'),len=v('b_len'),fmt0=v('b_fmt'),tone=v('b_tone'),ex=v('b_ex'),out=v('b_out');
+  const gapL="If you are not sure or the information is missing, say so instead of guessing.",askL="Before answering, ask me up to 3 questions if anything important is unclear.";
+  const L=[];
+  if(role)L.push('I am '+role.replace(/^i am\s+/i,'').replace(/^(a|an)\s+/i,m=>m).replace(/[.\s]+$/,'')+'.');
+  if($('b_mode').value==='xml'){
+    L.push('<task>'+task+'</task>');
+    if(goal)L.push('<purpose>'+goal+'</purpose>');
+    if(aud)L.push('<audience>'+aud+'</audience>');
+    if(ctx)L.push('<context>\n'+ctx+'\n</context>');
+    const fm=[len,fmt0,tone&&('tone: '+tone)].filter(Boolean).join(', ');if(fm)L.push('<format>'+fm+'</format>');
+    if(ex)L.push('<example>\n'+ex+'\n</example>');
+    if(out)L.push('<leave_out>'+out+'</leave_out>');
+    const ins=[v('b_gap')&&gapL,v('b_ask')&&askL].filter(Boolean);if(ins.length)L.push('<instructions>\n'+ins.join('\n')+'\n</instructions>');
+  }else{
+    L.push('Task: '+task);
+    if(goal)L.push('Purpose: '+goal);
+    if(aud)L.push('Audience: '+aud);
+    if(ctx)L.push('Background: '+ctx);
+    const lf=[len,fmt0].filter(Boolean).join(', ');if(lf)L.push('Length and format: '+lf);
+    if(tone)L.push('Tone: '+tone);
+    if(ex)L.push('Example of what I want: '+ex);
+    if(out)L.push('Leave out: '+out);
+    if(v('b_gap'))L.push(gapL);
+    if(v('b_ask'))L.push(askL);
+  }
+  return L.join('\n');
+}
+function renderBuilder(){const x=buildPrompt();$('b_prev').textContent=x||'Type in the first box to see your prompt.';}
+BF.forEach(id=>{const e=$(id);e.addEventListener('input',renderBuilder);e.addEventListener('change',renderBuilder);});
+$('b_use').onclick=()=>{const x=buildPrompt();if(!x){$('b_task').focus();return;}t.value=x;update();t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();};
+$('b_clear').onclick=()=>{BF.forEach(id=>{const e=$(id);if(e.type==='checkbox')e.checked=false;else if(e.tagName==='SELECT')e.selectedIndex=0;else e.value='';});renderBuilder();};
+
+/* ============ IMPROVE + BEFORE/AFTER ============ */
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let baseline=null,baChanges=[],baAttention=[];
+function improvePrompt(orig){
+  let x=orig.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  const changes=[],attention=[];
+  const a=x;
+  x=x.replace(/(^|[.!?]\s+|\n)(?:can|could|would|will) you (?:please |kindly )?([^.?!\n]*)\?/gi,(m,pre,rest)=>pre+rest.charAt(0).toUpperCase()+rest.slice(1)+'.');
+  if(x!==a)changes.push('Turned "Can you...?" into a direct request, so the AI does the work instead of only suggesting.');
+  const b=x;
+  x=x.replace(/\b(CRITICAL|IMPORTANT|MUST|ALWAYS|NEVER|NOT)\b/g,m=>m.toLowerCase());
+  if(x!==b)changes.push('Calmed ALL-CAPS words. Calm wording with a reason works better than shouting.');
+  const words=x.split(/\s+/).filter(Boolean).length;
+  if(words>40&&!/\n/.test(x)&&(x.match(/[.!?]\s+[A-Z]/g)||[]).length>=2){
+    x=x.replace(/([.!?])\s+(?=[A-Z<\[])/g,'$1\n');changes.push('Put each instruction on its own line so nothing gets lost.');}
+  const added=[];
+  if(!CHECKS[1][1](x)){x+='\nPurpose: [why you need this]';added.push('purpose');}
+  if(!CHECKS[2][1](x)){x+='\nAudience: [who will read or use this]';added.push('audience');}
+  if(!CHECKS[3][1](x)){x+='\nLength and format: [e.g. 5 bullets, under 100 words]';added.push('length and format');}
+  if(added.length)changes.push('Added missing '+added.join(', ')+'. Replace the [brackets] with your details.');
+  if(!CHECKS[5][1](x)){x+='\nIf you are not sure or the information is missing, say so instead of guessing.';changes.push('Added permission to say "I don\'t know". This reduces made-up answers.');}
+  if(x.split(/\s+/).filter(Boolean).length<25&&!/ask me/i.test(x)){x+='\nBefore answering, ask me up to 3 questions if anything important is unclear.';changes.push('Your prompt is short, so the AI may need more detail. Added a line letting it ask you questions first.');}
+  if(/\b(don'?t|do not|avoid)\b/i.test(x))attention.push('Rephrase "don\'t..." into what you DO want (for example "write in short paragraphs").');
+  if(!CHECKS[4][1](x))attention.push('Add real details: names, numbers, dates, or paste your own text.');
+  if(/you are (a |an |the )?(world|best|famous|renowned|top)/i.test(x))attention.push('Replace the big persona with the viewpoint you need, such as "Review this for budget risks".');
+  return {text:x,changes,attention};
+}
+function diffWords(a,b){
+  const A=a.split(/(\s+)/).filter(z=>z!==''),B=b.split(/(\s+)/).filter(z=>z!=='');
+  if(A.length*B.length>2500000)return null;
+  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ops=[];let i=0,j=0;
+  while(i<n&&j<m){if(A[i]===B[j]){ops.push(['=',A[i]]);i++;j++;}else if(dp[i+1][j]>=dp[i][j+1]){ops.push(['-',A[i]]);i++;}else{ops.push(['+',B[j]]);j++;}}
+  while(i<n)ops.push(['-',A[i++]]);while(j<m)ops.push(['+',B[j++]]);
+  return ops;
+}
+function renderBA(){
+  const ba=$('ba');
+  if(baseline===null){ba.style.display='none';return;}
+  ba.style.display='block';
+  const cur=t.value,ops=diffWords(baseline,cur);
+  if(ops){
+    $('baBefore').innerHTML=ops.filter(o=>o[0]!=='+').map(o=>o[0]==='-'?'<del>'+esc(o[1])+'</del>':esc(o[1])).join('');
+    $('baAfter').innerHTML=ops.filter(o=>o[0]!=='-').map(o=>o[0]==='+'?'<ins>'+esc(o[1])+'</ins>':esc(o[1])).join('');
+  }else{$('baBefore').textContent=baseline;$('baAfter').textContent=cur;}
+  $('baTok').textContent='· before ~'+fmt(estimate(baseline))+' tokens → after ~'+fmt(estimate(cur))+' tokens';
+  let h='';
+  if(baChanges.length)h+='<div style="margin-top:8px"><strong>What changed</strong><ul>'+baChanges.map(c=>'<li class="good">'+esc(c)+'</li>').join('')+'</ul></div>';
+  else h+='<p class="note">No automatic fixes were needed. Your prompt already covers the basics.</p>';
+  if(baAttention.length)h+='<div><strong>Still needs you</strong><ul>'+baAttention.map(c=>'<li class="warn">'+esc(c)+'</li>').join('')+'</ul></div>';
+  $('baChanges').innerHTML=h;
+}
+$('improve').onclick=()=>{
+  if(!t.value.trim()){$('ok').textContent='Type a prompt first.';setTimeout(()=>$('ok').textContent='',2500);return;}
+  const r=improvePrompt(t.value);
+  baseline=t.value;baChanges=r.changes;baAttention=r.attention;
+  t.value=r.text;update();$('ba').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('baRestore').onclick=()=>{if(baseline!==null){t.value=baseline;baseline=null;update();}};
+$('baClose').onclick=()=>{baseline=null;update();};
+t.addEventListener('input',update);
+
+const TPL={
+ "Realistic help (new)":[
+  ["Reality check my plan","Here is my plan: [describe plan]. My situation: [budget, time, skills]. Tell me what is realistic and what is not. List the 3 biggest risks, what could go wrong, and a simpler version I can start this week. If you lack information, say so.","Give your real limits. The AI can only be realistic about what it knows."],
+  ["Ask me questions first","I want to [goal]. Before you answer, ask me up to 5 questions you need to give useful advice. Wait for my answers.","Let the AI interview you for missing context."],
+  ["Draft, critique, revise","Write [what you need] for [audience]. Then critique your draft against these criteria: [clear, short, polite]. Then give the improved final version.","Chaining steps in one prompt improves quality."],
+  ["Answer only from my text","Answer using only the text below. First quote the lines you use. If the answer is not in the text, say \"The text does not say.\"\n\n<text>\n[paste text here]\n</text>\n\nQuestion: [your question]","Documents first, question last. No guessing."],
+  ["Fact-check with sources","Check these claims: [claims]. For each, say supported / not supported / unclear, and name the type of source that would confirm it. Do not invent sources.","Ask the AI to mark what it can't verify."],
+  ["Compare with trade-offs","I must choose between [A] and [B] for [purpose]. My priorities in order: [1, 2, 3]. Show a table of pros, cons and cost, then recommend one and explain what would change your mind.","State your priorities in order."],
+  ["Teach me step by step","Teach me [skill] from zero. I have [time per day]. Give a 7-day plan, with one small task per day and how I can check I did it right.","Tell the AI how much time you have."]],
+ "Email":[
+  ["Formal email","Write a formal email to [recipient] about [subject]. State the purpose in the first line, give 2-3 key details, and end with a clear request by [date]. Keep it under 120 words, polite tone.","Put the ask in the first two lines."],
+  ["Leave request","Write a short, polite email to my manager requesting leave from [date] to [date] because [reason]. Mention how my work will be covered. Under 80 words.","Always give dates and a cover plan."],
+  ["Follow-up email","Write a friendly follow-up email to [name] about [topic] that I sent on [date]. Ask for an update without sounding pushy. Under 70 words.","One question per email works best."],
+  ["Complaint email","Write a calm, firm complaint email to [company] about [problem] on [date]. Include order/reference [number], what I expect (refund/replacement), and a deadline. Under 120 words.","Facts first, feelings last."],
+  ["Thank-you email","Write a warm thank-you email to [name] for [what they did]. Mention one specific detail. Under 60 words.","Specific thanks feels real."]],
+ "Chat tips":[
+  ["Explain simply","Explain [topic] to a [beginner/student/10-year-old] using one everyday example. Give the answer in 5 short bullet points.","Name your audience so the level fits."],
+  ["Step-by-step help","I want to [goal]. I am a beginner. Give me numbered steps, one action per step, and tell me what to check after each step.","Say your skill level."],
+  ["Compare options","Compare [option A] and [option B] for [purpose] in a table with columns: cost, pros, cons. Then recommend one in 2 lines.","Tables make comparisons easy to scan."],
+  ["Summarise text","Summarise the text below in 5 bullet points for a busy reader. Then list 2 action items.\n\n[paste text here]","Paste the text after your instruction."],
+  ["Improve my writing","Improve the text below. Keep my meaning and tone, fix grammar, and make it shorter. Show the new version only.\n\n[paste text here]","Say what to keep and what to change."],
+  ["Quiz me","Ask me 5 questions on [topic], one at a time. Wait for my answer, say if it is right, and explain briefly. Start with easy ones.","Ask for one question at a time."],
+  ["Brainstorm ideas","Give me 10 ideas for [goal]. I have [budget/time/tools]. Mark the 3 easiest to start.","State your limits: time, money, tools."]],
+ "Messages":[
+  ["WhatsApp - friendly","Write a short, friendly WhatsApp message to [name] about [topic]. Casual tone, 2-3 lines, no emojis overload.","Messages should be short, one idea each."],
+  ["Reminder message","Write a polite reminder message to [name] about [task/payment] due on [date]. Under 40 words.","Include the date and the action."],
+  ["Apology message","Write a sincere apology message to [name] for [what happened]. Take responsibility, no excuses, offer to fix it. Under 60 words.","Own it, then offer a fix."],
+  ["Invitation message","Write an invitation message for [event] on [date] at [place] at [time]. Friendly, include how to confirm. Under 50 words.","Date, time, place, how to reply."],
+  ["Awareness share message","Write a caring message that I can share with loved ones about [health topic]. Simple language, 3 key points, end with: Share to most loved ones whom you care about.","Keep it kind, not scary."]],
+ "Social & Content":[
+  ["Awareness post","Write a social media post about [topic] for [audience]. Start with a strong first line, give 3 facts, end with a call to action. Under 100 words. Add 3 hashtags.","Hook first, call to action last."],
+  ["60-second video script","Write a 60-second video script about [topic] for [audience]. Split into 5 short scenes with narration and on-screen text for each.","Say the length and number of scenes."],
+  ["Story outline","Write a 7-scene outline of a short moral story about [moral]. Give each scene a title, a one-line summary and the main characters.","Give the moral first, then ask for scenes."],
+  ["Speech","Write a 2-minute speech on [topic] for [audience/occasion]. Start with a question, include one short story, end with a memorable line.","Mention the audience and the time."]],
+ "Work & Study":[
+  ["Meeting summary","Turn these notes into a meeting summary with: decisions, action items (who, what, by when), and open questions.\n\n[paste notes here]","Ask for named sections."],
+  ["Job application","Write a cover letter for the [role] job at [company]. I have [2-3 relevant skills/experience]. Keep it under 150 words, confident but humble.","Give your real strengths."],
+  ["Study notes","Make revision notes on [topic] for [class/exam]. Include key terms, 5 important points and a memory trick.","Name the class or exam level."],
+  ["Interview practice","Act as an interviewer for [role]. Ask me one question at a time, then give feedback on my answer in 2 lines.","One question at a time."]]
+};
+const tplEl=document.getElementById('tpl'),tplTip=document.getElementById('tpltip');
+for(const g in TPL){const og=document.createElement('optgroup');og.label=g;
+  TPL[g].forEach(([n],i)=>{const o=document.createElement('option');o.value=g+'|'+i;o.textContent=n;og.append(o);});
+  tplEl.append(og);}
+tplEl.onchange=()=>{if(!tplEl.value)return;const [g,i]=tplEl.value.split('|');const x=TPL[g][i];t.value=x[1];tplTip.textContent='Tip: '+x[2];update();};
+document.getElementById('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(t.value);document.getElementById('ok').textContent='Copied!';}
+  catch(e){t.select();document.getElementById('ok').textContent='Press Ctrl+C to copy';}
+};
+
+/* ============ SETTINGS YOU CAN EDIT ============ */
+const FEEDBACK_URL=''; // paste your Google Form or email link here, for example 'mailto:you@example.com'. Leave empty to hide the line.
+if(FEEDBACK_URL){document.getElementById('fblink').href=FEEDBACK_URL;document.getElementById('fbline').hidden=false;}
+/* ============ TABS + THEME ============ */
+document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
+  tb.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===tb?'true':'false'));
+    document.querySelectorAll('.panel').forEach(pn=>pn.hidden=(pn.id!=='p-'+tb.dataset.tab));
+  });
+  tb.addEventListener('keydown',e=>{
+    const tabs=[...document.querySelectorAll('.tabs [role=tab]')],i=tabs.indexOf(tb);
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const nx=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];nx.focus();nx.click();e.preventDefault();}
+  });
+});
+(function(){
+  const root=document.documentElement,btn=document.getElementById('theme');
+  try{const sv=localStorage.getItem('pc_theme');if(sv)root.dataset.theme=sv;}catch(e){}
+  const isDark=()=>root.dataset.theme==='dark'||(root.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const label=()=>{btn.textContent=isDark()?'Light mode':'Dark mode';};
+  btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('pc_theme',root.dataset.theme);}catch(e){}label();};
+  label();
+})();
+update();
+</script></body></html>
