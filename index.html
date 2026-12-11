@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prompt Coach: check your prompt and file size before you send it</title>
-<meta name="description" content="Free tool to write clearer AI prompts and estimate the size (tokens) of your text, PDF, Excel, CSV, JSON and image files for Claude, ChatGPT and Gemini. Everything runs in your browser.">
+<meta name="description" content="Free tool to write clearer AI prompts for work, study and daily life, with 50+ examples across professions, and to estimate the size (tokens) of your text, PDF, Excel, CSV, JSON and image files for Claude, ChatGPT and Gemini. Everything runs in your browser.">
 <meta name="theme-color" content="#4B2A66">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%234B2A66'/%3E%3Crect x='8' y='19' width='28' height='9' rx='2' fill='%23F2B01E'/%3E%3Cpath d='M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5' stroke='%234B2A66' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
@@ -62,6 +62,15 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--in
 .ruler{position:sticky;top:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0 8px}
 .ruler .wrap{display:grid;grid-template-columns:auto 1fr;gap:2px 20px;align-items:end}
 .ruler .num{font-family:var(--f-head);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em;grid-row:1 / span 2}
+.saved{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px}
+.saved summary{cursor:pointer;font-weight:600}
+.saved ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.saved li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--paper)}
+.saved li .pv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.saved li .sc{font-size:13px;color:var(--muted);white-space:nowrap}
+.saved li button{padding:4px 10px;font-size:13px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+.capRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.rpill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--c,var(--muted));color:var(--c,var(--muted));border-radius:999px;padding:2px 10px;font:700 13px var(--f-body);text-decoration:none;white-space:nowrap}.rpill:hover{background:var(--c);color:var(--paper)}.rpill[hidden]{display:none}
 .ruler .num small{display:block;font:500 13px var(--f-body);color:var(--muted);letter-spacing:0;margin-top:4px}
 .track{height:16px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;
  background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1.5px),var(--paper) calc(25% - 1.5px) 25%)}
@@ -100,7 +109,7 @@ textarea#t:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px c
 .chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
 .chips button:hover{border-color:var(--primary)}
 .chips button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-#boost{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+#boost,#fwList{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .addon{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer}
 .addon:has(input:checked){border-color:var(--primary);background:color-mix(in srgb,var(--mari) 14%,var(--surface))}
 .addon input{margin-top:4px;accent-color:var(--primary);width:18px;height:18px;flex:none}
@@ -114,6 +123,27 @@ textarea#t:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px c
 .check{display:flex;gap:8px;align-items:center;margin:6px 0}.check input{accent-color:var(--primary);width:18px;height:18px}
 pre.pv{white-space:pre-wrap;background:var(--surface);border:1.5px dashed var(--line);padding:12px;border-radius:10px;font:14px/1.55 var(--f-body);margin:6px 0 10px}
 
+
+/* prompt score */
+.sbox{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
+.ring{--p:0;--c:var(--warn);width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ring>div{width:74px;height:74px;border-radius:50%;background:var(--paper);display:grid;place-items:center;text-align:center;line-height:1}
+.ring b{font-family:var(--f-head);font-size:28px;font-weight:800;display:block}
+.ring small{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.sbox .grade{font-family:var(--f-head);font-weight:800;font-size:20px}
+.sbox .gsub{font-size:13px;color:var(--muted);margin-top:2px}
+.dims{margin:8px 0 4px;display:grid;gap:7px}
+.dim{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.dim .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.dim .bar i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .25s}
+.dim span:last-child{text-align:right;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.dim .bar i{transition:none}}
+.next{border-left:4px solid var(--mari);background:var(--mari-soft);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:14px}
+#check li{display:flex;justify-content:space-between;gap:10px}#check li .pt{color:var(--muted);font-size:13px;flex:none}
+details.how{margin:10px 0;font-size:13.5px;color:var(--muted)}
+details.how summary{cursor:pointer;color:var(--primary);font-weight:600}
+details.how ul{padding-left:18px;margin:6px 0}
+
 /* checklist + tips */
 #score{font-family:var(--f-head);font-weight:800;font-size:20px;margin:6px 0}
 #check{list-style:none;padding:0;margin:6px 0}
@@ -123,6 +153,20 @@ pre.pv{white-space:pre-wrap;background:var(--surface);border:1.5px dashed var(--
 #tips{padding-left:18px;margin:10px 0;font-size:15px}#tips li{margin:6px 0}
 .tiplist{margin:6px 0;padding-left:18px;font-size:14px}
 
+/* IT examples */
+.callout{border-left:4px solid var(--mari);background:var(--mari-soft);padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+details.ex{border:1.5px solid var(--line);border-radius:12px;background:var(--surface);margin:8px 0;padding:0}
+details.ex>summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;list-style:none}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"+";font-weight:800;width:16px;color:var(--primary)}
+details.ex[open]>summary::before{content:"\2212"}
+details.ex .ttl{font-weight:600}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted)}
+.sc{margin-left:auto;font-size:13px;color:var(--muted)}
+.exbody{padding:0 14px 14px}
+.exbody h4{margin:10px 0 4px;font-size:14px;font-family:var(--f-head)}
+.exbody ul{margin:4px 0 8px;padding-left:18px;font-size:14px}
+.exbody pre.pv{font-size:13px;margin:4px 0}
 /* before / after */
 .ba{border:1.5px solid var(--primary);border-radius:14px;padding:14px;margin:14px 0;background:var(--surface)}
 .ba .box{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:10px;font-size:14px;line-height:1.6;min-height:60px}
@@ -172,7 +216,7 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
 <div class="ruler" id="ruler" data-level="ok" aria-live="polite"><div class="wrap">
  <div class="num"><span id="mnum">~0</span><small>tokens in total</small></div>
  <div><div class="track"><div class="fill" id="f"></div></div><div class="ticks" id="ticks"><span>0</span><span></span><span></span><span></span><span></span></div></div>
- <div id="m" class="cap">0 tokens (estimate)</div>
+ <div class="capRow"><div id="m" class="cap">0 tokens (estimate)</div><a id="rpill" class="rpill" href="#score" hidden></a></div>
  <div id="breakdown" class="note"></div>
 </div></div>
 
@@ -186,6 +230,15 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
    <button class="btn" id="copy" type="button">Copy prompt</button>
    <span id="ok" role="status"></span>
   </div>
+  <details class="saved" id="savedBox">
+   <summary id="savedSum">Saved prompts (0)</summary>
+   <p class="note" id="savedNote">Your last prompts are kept in this browser only. They are never uploaded.</p>
+   <ul id="savedList"></ul>
+   <div class="actions">
+    <label class="chk"><input type="checkbox" id="saveOn" checked> Save my prompts on this device</label>
+    <button class="btn" id="saveClear" type="button">Clear saved prompts</button>
+   </div>
+  </details>
   <div class="ba" id="ba" style="display:none">
    <h3 style="margin-top:0">Before and after <span class="note" id="baTok"></span></h3>
    <div class="cols" style="margin-top:8px"><div><div class="note">Your original</div><div class="box" id="baBefore"></div></div>
@@ -193,21 +246,33 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
    <p class="note key"><del>removed</del> <ins>added</ins></p>
    <div id="baChanges"></div>
    <div class="actions"><button class="btn" id="baRestore" type="button">Restore my original</button><button class="btn" id="baClose" type="button">Close</button></div>
+   <div class="actions"><button class="btn main" id="baCard" type="button">Download score card</button><button class="btn" id="baText" type="button">Copy as text</button><span id="baMsg" role="status" class="note"></span></div>
+   <p class="note">The card shows your prompt text. Remove names and private details before you share it.</p>
   </div>
  </section>
 
  <aside class="s-side" aria-label="Prompt check">
   <h2>How clear is it?</h2>
-  <div id="score"></div>
+  <div id="score" aria-live="polite"></div>
+  <div class="dims" id="dims"></div>
+  <div class="next" id="next" hidden></div>
+  <p class="note" id="scNote" hidden>This score checks how the prompt is written. It does not measure how good the answer will be or whether the facts are right.</p>
   <ul id="check"></ul>
   <ul id="tips"></ul>
   <p class="note" id="sideEmpty"></p>
+  <details class="how"><summary>How the score works</summary>
+   <p>The score is out of 100 and has four parts of 25 points each: <b>Task</b>, <b>Context</b>, <b>Output</b> and <b>Reliability</b>. Points are added for good habits and a few points are taken off for habits that often backfire.</p>
+   <ul><li>90 and above: Excellent. 75 to 89: Good. 60 to 74: Fair. 40 to 59: Basic. Below 40: Needs work.</li>
+   <li>Lines with unfilled [brackets] are not counted until you fill them in.</li>
+   <li>It checks how the prompt is written, using simple rules. It cannot judge whether your facts are right, and a high score does not guarantee a good answer.</li></ul></details>
  </aside>
 
  <section class="s-start">
   <h2>Need a starting point?</h2>
   <div class="tabs" role="tablist" aria-label="Ways to start">
    <button role="tab" type="button" aria-selected="true" data-tab="tp">Templates</button>
+   <button role="tab" type="button" aria-selected="false" data-tab="ex">Examples</button>
+   <button role="tab" type="button" aria-selected="false" data-tab="fw">Frameworks</button>
    <button role="tab" type="button" aria-selected="false" data-tab="fm">Fill a form</button>
    <button role="tab" type="button" aria-selected="false" data-tab="id">Topic ideas</button>
    <button role="tab" type="button" aria-selected="false" data-tab="bo">Add-ons</button>
@@ -217,6 +282,20 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
    <label class="fld">Choose a template and it fills the prompt box
     <select id="tpl"><option value="">Choose a template...</option></select></label>
    <div id="tpltip" class="note"></div>
+  </div>
+
+  <div class="panel" id="p-ex" role="tabpanel" hidden>
+   <p class="note" style="margin:0 0 8px">Real situations from many fields. Each shows a typical weak prompt next to a stronger one, with what to have ready. Open one, compare the scores, load it into your prompt box and fill in the [brackets].</p>
+   <p class="callout"><strong>Before you paste anything:</strong> remove passwords, API keys, customer or patient details and anything confidential, and check your workplace&rsquo;s AI policy. For health, legal and money topics, AI gives general information, not professional advice. Have a qualified person check anything important.</p>
+   <label class="fld" style="margin:8px 0">Search examples<input id="exSearch" type="search" placeholder="e.g. email, budget, lesson plan, resume, SQL"></label>
+   <div class="chips" id="exCats"></div>
+   <div class="note" id="exCount"></div>
+   <div id="exList"></div>
+  </div>
+
+  <div class="panel" id="p-fw" role="tabpanel" hidden>
+   <p class="note" style="margin:0 0 8px">Widely used professional frameworks. Tick one to add a line to your prompt that asks the AI to use it. Untick to remove it. The AI can apply a framework imperfectly, so check the result.</p>
+   <div id="fwList"></div>
   </div>
 
   <div class="panel" id="p-fm" role="tabpanel" hidden>
@@ -266,8 +345,9 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
 
 <noscript><p style="padding:16px;max-width:60ch;margin:0 auto">Prompt Coach needs JavaScript. Please turn it on in your browser and reload this page.</p></noscript>
 <footer class="wrap">All counts are estimates, not exact: every AI uses its own tokenizer, and most do not publish it. Expect roughly &plusmn;20% for English and more for other languages. Image, PDF and file rules follow the published documentation of Anthropic, OpenAI and Google at the time of writing. Limits change, so check your AI&rsquo;s current documentation. Tips are simple rules.
-<p><strong>Private by design.</strong> Nothing you type or attach is uploaded or stored by this tool. Your AI, size limit and light or dark choice are saved on this device only. Like any website, the page loads its fonts from Google Fonts and its PDF and Excel readers from cdnjs, which can see your IP address.</p>
+<p><strong>Private by design.</strong> Nothing you type or attach is uploaded or stored by this tool. Your AI, size limit and light or dark choice are saved on this device only. Like any website, the page loads its fonts from Google Fonts and its PDF and Excel readers from cdnjs, which can see your IP address. <span id="analyticsNote" hidden>Visits are counted anonymously (number of visits and country only) with GoatCounter, which uses no cookies and does not track individuals. Your prompt text and files are never sent to it.</span></p>
 <p>Prompt Coach is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
+<p id="visitCount" hidden></p>
 <p id="donline" hidden>Prompt Coach is free. If it helped you, you can <a id="donlink" href="#" target="_blank" rel="noopener noreferrer">support it here</a>.</p>
 </footer>
 <script>
@@ -325,12 +405,19 @@ function update(){
   document.getElementById('breakdown').textContent=fileTotal?('Prompt: ~'+fmt(pn)+' · Files: ~'+fmt(fileTotal)+'. Leave room for the answer (often 1,000-8,000 tokens).'+warn):'';
   const hasText=t.value.trim().length>0;
   document.getElementById('sideEmpty').textContent=hasText?'':'Start typing and your checklist and tips will appear here.';
-  const chk=t.value.replace(/^.*\[[^\]]+\].*$/gm,''); // lines with unfilled [brackets] do not count
-  const res=CHECKS.map(([n,fn])=>[n,hasText&&fn(chk)]);
-  const got=res.filter(r=>r[1]).length;
-  document.getElementById('score').textContent=hasText?('Prompt strength: '+got+' / '+CHECKS.length):'';
-  document.getElementById('check').innerHTML=hasText?res.map(([n,ok])=>`<li class="${ok?'good':'warn'}">${n}</li>`).join(''):'';
-  tips.innerHTML=check(t.value).concat(hasText?trendTips(t.value):[]).map(([c,x])=>`<li class="${c}">${x}</li>`).join('');
+  const S=scorePrompt(t.value);
+  document.getElementById('scNote').hidden=!hasText;
+  const rp=document.getElementById('rpill');
+  if(hasText){rp.hidden=false;rp.style.setProperty('--c','var(--'+S.cls+')');rp.textContent='Prompt score '+S.total+'/100 · '+S.grade;rp.setAttribute('aria-label','Prompt score '+S.total+' out of 100, '+S.grade+'. Go to the details.');}else rp.hidden=true;
+  const scEl=document.getElementById('score'),dEl=document.getElementById('dims'),nx=document.getElementById('next'),ck=document.getElementById('check');
+  if(!hasText){scEl.innerHTML='';dEl.innerHTML='';nx.hidden=true;ck.innerHTML='';}
+  else{
+    scEl.innerHTML='<div class="sbox"><div class="ring" role="img" aria-label="Prompt score '+S.total+' out of 100" style="--p:'+S.total+';--c:var(--'+S.cls+')"><div><span><b>'+S.total+'</b><small>of 100</small></span></div></div><div><div class="grade '+S.cls+'">'+S.grade+'</div><div class="gsub">Prompt score'+(S.placeholders?' · '+S.placeholders+' [bracket] line'+(S.placeholders>1?'s':'')+' still to fill in':'')+'</div></div></div>';
+    dEl.innerHTML=S.dims.map(d=>'<div class="dim"><span>'+d.name+'</span><span class="bar"><i style="width:'+Math.round(d.got/d.max*100)+'%"></i></span><span>'+d.got+'/'+d.max+'</span></div>').join('');
+    if(S.next){nx.hidden=false;nx.innerHTML='<b>Next step (+'+S.next.gap+' points):</b> '+S.next.hint;}else{nx.hidden=false;nx.innerHTML='<b>Full marks on every check.</b> Read it once more for facts and tone.';}
+    ck.innerHTML=S.dims.flatMap(d=>d.items).map(i=>'<li class="'+(i.pts===i.max?'good':'warn')+'">'+i.n+'<span class="pt">'+i.pts+'/'+i.max+'</span></li>').join('');
+  }
+  tips.innerHTML=check(t.value).concat(hasText?S.pen.map(x=>['bad','Lost '+x[0]+' points: '+x[1]+'.']):[]).concat(hasText?trendTips(t.value):[]).map(([c,x])=>`<li class="${c}">${x}</li>`).join('');
 }
 
 const LIB={
@@ -377,6 +464,42 @@ const CHECKS=[
  ["Permission to say \"I don't know\"",s=>/(i don't know|not sure|not stated|do not guess|don't guess|instead of guessing)/i.test(s)],
  ["An example of what you want",s=>/(for example|e\.g\.|such as|example:|<example)/i.test(s)]
 ];
+
+/* ============ PROMPT SCORE (0-100) ============ */
+function scorePrompt(raw){
+  const chk=raw.replace(/^.*\[[^\]]+\].*$/gm,'');
+  const placeholders=(raw.match(/\[[^\]]+\]/g)||[]).length;
+  const wc=wordCount(chk);
+  const lines=chk.split('\n').filter(l=>l.trim());
+  const detail=wc>=25?15:wc>=15?11:wc>=8?6:wc>=4?3:0;
+  const labelled=(chk.match(/^\s*[A-Za-z][A-Za-z ]{1,24}:/gm)||[]).length;
+  const structured=lines.length>=3||labelled>=2||/^\s*(\d+[.)]|[-*\u2022])\s/m.test(chk);
+  const D=(name,items)=>({name,items,got:items.reduce((a,i)=>a+i.pts,0),max:items.reduce((a,i)=>a+i.max,0)});
+  const it=(n,max,pts,hint)=>({n,max,pts,hint});
+  const dims=[
+   D('Task',[it('Clear action (write, explain, compare...)',10,CHECKS[0][1](chk)?10:0,'Start with an action word such as write, explain or compare.'),
+             it('Enough detail about the subject',15,detail,'Say more about the subject: what it is, who it involves, what matters.')]),
+   D('Context',[it('Purpose or reason',9,CHECKS[1][1](chk)?9:0,'Say why you need it, e.g. "so that I can..."'),
+             it('Audience or your role',8,CHECKS[2][1](chk)?8:0,'Say who you are or who will read it, e.g. "I am a teacher".'),
+             it('Real details (names, dates, numbers, your text)',8,CHECKS[4][1](chk)?8:0,'Add real numbers, dates or paste your own text.')]),
+   D('Output',[it('Length or format',14,CHECKS[3][1](chk)?14:0,'Say the length or format, e.g. "5 bullets, under 100 words".'),
+             it('An example of what you want',11,CHECKS[6][1](chk)?11:0,'Add a short example, e.g. "for example: ..."')]),
+   D('Reliability',[it('Permission to say "I don\'t know"',10,CHECKS[5][1](chk)?10:0,'Add: "If you are not sure, say so instead of guessing."'),
+             it('Clear structure (lines, labels or steps)',8,structured?8:0,'Put each part on its own line, e.g. "Task:", "Audience:", "Format:".'),
+             it('Asks for a check or questions first',7,/(step by step|before answering|ask me|check your|verify|double-check|list (any )?assumptions)/i.test(chk)?7:0,'Add: "Ask me questions first if anything is unclear."')])
+  ];
+  const pen=[];
+  if(/\b(CRITICAL|MUST|ALWAYS|NEVER|IMPORTANT)\b/.test(chk))pen.push([5,'ALL-CAPS commands']);
+  if(/\b(can you|could you|would you)\s+(please\s+)?(suggest|recommend|advise)/i.test(chk))pen.push([3,'"Can you suggest" asks for ideas, not the work']);
+  if(/\b(don'?t|do not|never|avoid)\b/i.test(chk))pen.push([3,'Says what not to do instead of what to do']);
+  if(wc>1500)pen.push([5,'Very long. Trim it to what matters']);
+  let total=dims.reduce((a,d)=>a+d.got,0);
+  if(!chk.trim())total=0;else total=Math.max(0,total-pen.reduce((a,x)=>a+x[0],0));
+  const g=total>=90?['Excellent','good']:total>=75?['Good','good']:total>=60?['Fair','warn']:total>=40?['Basic','warn']:['Needs work','bad'];
+  let next=null;
+  dims.forEach(d=>d.items.forEach(i=>{const gap=i.max-i.pts;if(gap>0&&(!next||gap>next.gap))next={gap,hint:i.hint,n:i.n};}));
+  return {total,dims,pen,grade:g[0],cls:g[1],next,placeholders};
+}
 function wordCount(s){return s.trim().split(/\s+/).filter(Boolean).length;}
 function trendTips(s){
   const o=[];
@@ -643,11 +766,12 @@ function renderFiles(){
 }
 famEl.onchange=async()=>{
   try{localStorage.setItem('pc_ai',famEl.value);}catch(e){}
+  if(typeof renderExamples==='function')renderExamples();
   if(famEl.value==='gemini')ctxEl.value='1000000';else if(famEl.value.startsWith('claude'))ctxEl.value='200000';
 
   for(let i=0;i<files.length;i++){const x=files[i];if(!x.file)continue;
     try{files[i]=await analyse(x.file);}catch(e){}}
-  renderFiles();};ctxEl.onchange=update;
+  renderFiles();};ctxEl.onchange=()=>update();
 
 /* ============ IMAGE TOKENS (Claude vision docs: tokens = ceil(w/28) x ceil(h/28) after resize) ============ */
 function imgTokens(w,h,maxEdge,maxTok){
@@ -776,7 +900,8 @@ function renderBA(){
     $('baAfter').innerHTML=ops.filter(o=>o[0]!=='-').map(o=>o[0]==='+'?'<ins>'+esc(o[1])+'</ins>':esc(o[1])).join('');
   }else{$('baBefore').textContent=baseline;$('baAfter').textContent=cur;}
   $('baTok').textContent='· before ~'+fmt(estimate(baseline))+' tokens → after ~'+fmt(estimate(cur))+' tokens';
-  let h='';
+  const sb=scorePrompt(baseline).total,sa=scorePrompt(cur).total;
+  let h='<p><strong>Prompt score: '+sb+' → '+sa+' / 100</strong>'+(sa>sb?' (+'+(sa-sb)+')':'')+'</p>';
   if(baChanges.length)h+='<div style="margin-top:8px"><strong>What changed</strong><ul>'+baChanges.map(c=>'<li class="good">'+esc(c)+'</li>').join('')+'</ul></div>';
   else h+='<p class="note">No automatic fixes were needed. Your prompt already covers the basics.</p>';
   if(baAttention.length)h+='<div><strong>Still needs you</strong><ul>'+baAttention.map(c=>'<li class="warn">'+esc(c)+'</li>').join('')+'</ul></div>';
@@ -784,13 +909,14 @@ function renderBA(){
 }
 $('improve').onclick=()=>{
   if(!t.value.trim()){$('ok').textContent='Type a prompt first.';setTimeout(()=>$('ok').textContent='',2500);return;}
+  if(window.pcSave)pcSave(t.value);
   const r=improvePrompt(t.value);
   baseline=t.value;baChanges=r.changes;baAttention=r.attention;
   t.value=r.text;update();$('ba').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 $('baRestore').onclick=()=>{if(baseline!==null){t.value=baseline;baseline=null;update();}};
 $('baClose').onclick=()=>{baseline=null;update();};
-t.addEventListener('input',update);
+t.addEventListener('input',()=>update());
 
 const TPL={
  "Realistic help (new)":[
@@ -838,15 +964,518 @@ for(const g in TPL){const og=document.createElement('optgroup');og.label=g;
   tplEl.append(og);}
 tplEl.onchange=()=>{if(!tplEl.value)return;const [g,i]=tplEl.value.split('|');const x=TPL[g][i];t.value=x[1];tplTip.textContent='Tip: '+x[2];update();};
 document.getElementById('copy').onclick=async()=>{
+  if(window.pcSave)pcSave(t.value);
   try{await navigator.clipboard.writeText(t.value);document.getElementById('ok').textContent='Copied!';}
   catch(e){t.select();document.getElementById('ok').textContent='Press Ctrl+C to copy';}
 };
 
+
+/* ============ IT EXAMPLES ============ */
+const EXAMPLES=[
+ {cat:'Debugging',title:'Fix an error or stack trace',
+  weak:'my code is not working fix it',
+  strong:`I am a backend developer working in [language and version, e.g. Python 3.11] with [framework, e.g. FastAPI 0.110].
+Goal: find why this error happens so I can fix it before today's release.
+Error message and stack trace:
+[paste the error, with secrets removed]
+Relevant code:
+[paste the smallest piece of code that shows the problem]
+What I expected: [expected result]. What actually happens: [actual result]. What I already tried: [list].
+Give the most likely cause first, then 2 other possible causes, each with one way to check it. Then show the fix as a short code change, under 30 lines.
+If you need more information, ask me instead of guessing.`,
+  why:['Version, framework and the exact error let the AI stop guessing.','Expected vs actual result and what you tried avoids useless suggestions.','Asking for ranked causes with a check for each gives you a plan, not one guess.']},
+ {cat:'Debugging',title:'Read application logs',
+  weak:'what does this log mean',
+  strong:`I am a support engineer investigating slow responses on [service name]. Analyse the log lines below to find the cause, because customers reported delays starting at [time].
+Logs (50-200 lines, with secrets and customer data removed):
+[paste logs]
+Give: 1) a 2-sentence summary, 2) a timeline of the important events, 3) the top 3 suspected causes ranked by likelihood, each with the log line that supports it, 4) the next 3 checks I should run.
+If the logs do not contain enough evidence, say so instead of guessing.`,
+  why:['Saying what symptom and when it started focuses the analysis.','Asking for the supporting log line for each cause lets you verify the AI.','A fixed 4-part format makes the answer easy to act on.']},
+ {cat:'Coding',title:'Review a pull request',
+  weak:'review my code',
+  strong:`I am a senior developer reviewing a pull request in [language]. The goal is to catch bugs and security problems before merging, because this code runs in production for [number] users.
+Review the code below for correctness, error handling, security (input validation, injection, exposed secrets), performance and readability.
+Give the answer as a table with columns: severity (high, medium, low), line or function, problem, suggested fix. List at most 10 issues, most serious first. Show only the changed lines in your fixes.
+If something depends on code you cannot see, say so instead of guessing.
+Code:
+[paste code]`,
+  why:['A list of review areas stops a vague "looks fine" answer.','A table with severity makes triage fast.','A cap of 10 issues keeps the answer readable.']},
+ {cat:'Coding',title:'Write unit tests',
+  weak:'write tests for this function',
+  strong:`I am a developer using [test framework, e.g. pytest or JUnit 5]. Write unit tests for the function below so that our CI catches regressions, because this function handles [what it does, e.g. invoice totals].
+Cover the normal case, edge cases (empty input, null, very large values, wrong types) and error cases. Use clear test names that describe the behaviour.
+Give the tests as one code block, then list any cases you could not test and why.
+If the expected behaviour is unclear, ask me instead of guessing.
+Function:
+[paste function]`,
+  why:['Naming the test framework gives code you can run.','Listing edge cases gets more than the happy path.','Asking what could not be tested exposes gaps honestly.']},
+ {cat:'Coding',title:'Understand legacy code',
+  weak:'explain this code',
+  strong:`I am a developer new to this codebase, which is written in [language]. I need to understand the code below so that I can change [what you need to change] safely.
+Explain it for a developer with 2 years of experience: first a 3-sentence summary of what it does, then a step-by-step walkthrough, then a list of risks or surprising behaviour I should know before editing. Use plain words and define jargon, for example internal abbreviations.
+If a part is unclear without other files, say what you would need to see instead of guessing.
+Code:
+[paste code]`,
+  why:['Saying what you plan to change makes the AI point out the risky parts.','Naming your experience level sets the depth.','A risks list is the most useful part before editing old code.']},
+ {cat:'Coding',title:'Write a pull request description',
+  weak:'write commit message',
+  strong:`I am a developer opening a pull request for a team of reviewers. Write a pull request description from the diff summary below, so reviewers understand the change quickly.
+Include: a title under 60 characters, why the change is needed, what changed (3-5 bullets), how I tested it, and risks and rollback steps. Keep it under 200 words in a clear, factual tone.
+Diff summary:
+[paste summary or list of changed files]
+If you cannot tell why a change was made, ask me instead of guessing.`,
+  why:['A fixed list of sections gives a consistent team format.','Word and title limits keep it short.','Letting the AI ask why avoids invented reasons.']},
+ {cat:'Data',title:'Speed up a slow SQL query',
+  weak:'make this query faster',
+  strong:`I am a data engineer working with [database and version, e.g. PostgreSQL 15]. The goal is to make the query below run in under 2 seconds, because it currently takes about [number] seconds on [number] million rows and slows our dashboard.
+Table definitions and indexes: [paste schema]
+Query: [paste query]
+Execution plan: [paste EXPLAIN ANALYZE output]
+Explain the main reason it is slow in 3 bullet points, then give the improved query and any index to add, with the trade-off of each index.
+If you need row counts or data distribution, ask me instead of guessing.`,
+  why:['The database version matters because syntax and tuning differ.','The schema and execution plan are what a real DBA would ask for first.','Asking for the trade-off of each index avoids a risky one-size answer.']},
+ {cat:'Ops & Cloud',title:'Write an admin script',
+  weak:'write a script to clean old files',
+  strong:`I am a system administrator on [OS and version, e.g. Ubuntu 22.04 or Windows Server 2022]. Write a [Bash or PowerShell] script that deletes log files older than 30 days in [folder path], so that the disk stays under 80% full.
+Requirements: a dry-run mode that only prints what would be deleted, a log of every action, and clear error messages. Add comments explaining each step, and a short note on how to schedule it (cron or Task Scheduler). Keep it under 60 lines.
+Tell me the risks of running it in production and how to test it safely first.`,
+  why:['The OS and shell decide the actual commands.','Dry-run and logging make a destructive script safer.','Asking for risks and a test plan builds in caution.']},
+ {cat:'Ops & Cloud',title:'Write a runbook for on-call',
+  weak:'write steps to restart server',
+  strong:`I am a DevOps engineer writing a runbook for new on-call team members who have not done this before. Write the steps to [task, e.g. restart the payment service safely], so that anyone can follow them at 3 a.m.
+Environment: [servers, tools, access needed]
+Use numbered steps with one action each, the exact command in a code block, the expected result after each step, and what to do if it fails. Add a short checklist for before and after. Keep it under 400 words.
+If a step depends on something I have not told you, list it under Questions instead of guessing.`,
+  why:['Naming the reader (new on-call staff) sets the level of detail.','"Expected result after each step" makes the runbook testable.','A Questions section shows what is missing before an outage.']},
+ {cat:'Ops & Cloud',title:'Write a blameless postmortem',
+  weak:'write incident report',
+  strong:`I am an on-call engineer writing a blameless postmortem for developers and managers. The goal is to share what happened and prevent a repeat.
+Facts: Incident: [title]. Start and end time: [times]. Impact: [users or services affected, with numbers]. Timeline: [paste key events]. Root cause: [what we know].
+Write these sections: Summary (3 sentences), Impact, Timeline (table), Root cause, What went well, What went badly, Action items (table with owner, action and due date). Keep it under 600 words in a neutral, blameless tone.
+Mark anything you had to assume with the word ASSUMPTION instead of guessing.`,
+  why:['You supply the facts, so the AI only structures them.','A named structure matches common postmortem practice.','Marking assumptions stops invented details slipping in.']},
+ {cat:'Docs & Communication',title:'Update stakeholders about an outage',
+  weak:'write email about the outage',
+  strong:`I am an IT manager. Write an email to non-technical business stakeholders about the outage described below, so they know what happened, what we are doing and when it will be fixed. For example, say "Orders were delayed" rather than "the queue service failed".
+Facts: [what broke, when it started, who is affected, current status, expected fix time]
+Use plain language with no jargon, a calm and honest tone, and 4 short parts: what happened, impact, what we are doing, next update time. Keep it under 150 words and give 2 subject line options.
+If a fact is missing, leave a clear placeholder instead of guessing.`,
+  why:['Naming the audience (non-technical) removes jargon.','A 4-part structure matches what stakeholders want to know.','Placeholders for missing facts avoid promising a wrong fix time.']},
+ {cat:'Docs & Communication',title:'Turn a request into a Jira story',
+  weak:'write a user story',
+  strong:`I am a product owner working with a development team. Turn the request below into a Jira user story so that developers can estimate and build it without asking follow-up questions.
+Request: [paste request]
+Format: Title; User story (As a [type of user], I want [goal], so that [benefit]); Acceptance criteria (5-8 testable bullets in Given/When/Then form); Out of scope; Open questions. Keep each acceptance criterion under 25 words.
+If the request is unclear, list your questions first instead of guessing.`,
+  why:['The goal (no follow-up questions) shapes the level of detail.','Given/When/Then makes criteria testable.','Out of scope and Open questions catch hidden work early.']},
+ {cat:'Architecture',title:'Compare technology options',
+  weak:'which database should I use',
+  strong:`I am a solutions architect choosing a database for [project, e.g. an order-tracking service]. The goal is to pick one option we can run for 3 years, because the team has [number] engineers with skills in [skills].
+Requirements: [expected data size, reads and writes per second, consistency needs, budget]
+Compare [option A], [option B] and [option C] in a table with columns: fit for our needs, operating effort, cost, risks. Then recommend one in 3 sentences and say what new information would change your recommendation. List any assumptions you made.
+If key numbers are missing, ask me instead of guessing.`,
+  why:['Requirements and team skills are what really decide the answer.','A table forces a fair comparison.','Asking what would change the answer shows how firm it is.']},
+ {cat:'Career',title:'Practise a technical interview',
+  weak:'give me interview questions',
+  strong:`I am a [role, e.g. Java developer] with 3 years of experience preparing for an interview at a [type of company]. Ask me 5 technical questions on [topic, e.g. system design and Spring Boot], one at a time, starting with medium difficulty.
+After each answer I give, tell me in 2 lines what was good, what was missing and a better answer. Keep a running score out of 10.
+If I say I don't know, teach me the concept briefly with a simple example.`,
+  why:['Asking one question at a time makes it interactive.','Short feedback after each answer helps you improve.','A running score gives you a goal.']}
+];
+const MORE_EX=[
+/* ---------- Marketing & Sales ---------- */
+{ind:'Marketing & Sales',cat:'Social media',title:'Write a social media post',weak:'write a post about my product',
+ strong:`I am a marketing executive at [company type, e.g. a local bakery]. Write a social media post for [platform, e.g. Instagram] to promote [product or event], so that [goal, e.g. 50 people visit this weekend].
+Audience: [who, e.g. parents in Chennai aged 25-40]. Tone: friendly and warm. Start with a strong first line, give 3 key points and end with one clear call to action. Keep it under 80 words and add 3 hashtags. Give me 3 different versions.
+Facts to use: [price, offer, dates, place].
+If a fact is missing, leave a placeholder instead of guessing.`,
+ need:['Your goal and audience','Offer, price, dates and place','Platform and brand tone'],
+ why:['The goal tells the AI what the post must achieve.','Three versions give you something to choose from.','Real facts stop made-up offers.']},
+{ind:'Marketing & Sales',cat:'E-commerce',title:'Write a product description',weak:'write product description',
+ strong:`I am an online seller listing [product] on [marketplace, e.g. Amazon India]. Write a product description so that shoppers understand why to buy it and the listing ranks for [keywords].
+Audience: [who buys it and why]. Product facts: [material, size, colours, price, warranty, what is in the box].
+Format: a headline under 12 words, 5 bullet points that start with the benefit, and a 60-word paragraph. Use simple everyday words, for example "lasts 2 years" instead of technical terms.
+Use only the facts I gave. If something is missing, say so instead of guessing.`,
+ need:['Product facts and price','Who buys it','Keywords or marketplace rules'],
+ why:['Benefits first matches how shoppers read.','Word limits fit marketplace layouts.','"Only the facts I gave" prevents invented features.']},
+{ind:'Marketing & Sales',cat:'Sales',title:'Write a cold outreach email',weak:'write sales email',
+ strong:`I am a sales executive at [company] selling [product] to [job title] at [type of company]. Write a first outreach email so that the reader agrees to a 15-minute call.
+What I know about them: [their problem or recent news]. Our proof: [one result or customer, with numbers].
+Format: a subject line under 7 words, then an email under 90 words with 1 specific opening line, 1 benefit, 1 proof point and 1 simple question as the call to action. Tone: respectful and direct. Give 2 versions.
+If you lack information, ask me instead of guessing.`,
+ need:['Who you are writing to','One real problem they have','A proof point with numbers'],
+ why:['One clear ask makes replies easier.','A tight word limit stops long pitches.','Specific details about the reader beat generic flattery.']},
+{ind:'Marketing & Sales',cat:'Planning',title:'Plan 30 days of content',weak:'make content plan',
+ strong:`I am a social media manager for [business type] aiming to [goal, e.g. get 500 new followers] in 30 days.
+Audience: [who]. Channels: [e.g. Instagram and LinkedIn]. I can post 3 times a week, with [time or budget] available.
+Create a 4-week content calendar as a table with columns: week, day, channel, content idea, format (video, image or text) and goal. Mix educational, social-proof and promotional posts in a 60/20/20 split. Keep each idea under 15 words.
+List your assumptions. If key information is missing, say so instead of guessing.`,
+ need:['Goal and number','Channels and posting time you have','What you sell'],
+ why:['A table is easy to copy into a planner.','The 60/20/20 mix avoids constant selling.','Stating posting capacity keeps the plan realistic.']},
+/* ---------- Business & Management ---------- */
+{ind:'Business & Management',cat:'Meetings',title:'Turn meeting notes into actions',weak:'summarise meeting',
+ strong:`I am a project coordinator. Turn the meeting notes below into a summary for the team who attended and for managers who did not, so everyone knows what was decided. For example, an action item looks like: Priya | send revised quote | 15 Dec.
+Format: a 3-sentence summary; Decisions (bullets); Action items as a table with owner, task and due date; Open questions. Keep it under 250 words in a neutral tone.
+If an owner or date is not stated in the notes, write "not stated" instead of guessing.
+Notes:
+[paste notes]`,
+ need:['Your raw notes or transcript','Names of attendees','Dates mentioned'],
+ why:['"Not stated" stops invented owners and dates.','Separate Decisions and Action items is the standard minutes format.','Naming both audiences sets the right level of detail.']},
+{ind:'Business & Management',cat:'HR',title:'Write a job description',weak:'write job description',
+ strong:`I am an HR manager at [company, e.g. a 50-person logistics firm in Pune]. Write a job description for a [job title] so that we attract qualified applicants.
+Details: location [city, hybrid or on-site], experience [2-4 years], salary range [if shared], key tools [list], reporting to [role].
+Format: a 2-sentence company intro, role summary, 6 responsibilities, 5 must-have and 3 nice-to-have requirements, and what we offer. Use inclusive language and plain words, under 350 words.
+If a detail is missing, leave a placeholder instead of guessing.`,
+ need:['Role, level and location','Must-have vs nice-to-have skills','Salary range if you share it'],
+ why:['Separating must-have from nice-to-have widens the right pool.','Inclusive wording is a standard HR requirement.','Placeholders avoid wrong salary promises.']},
+{ind:'Business & Management',cat:'HR',title:'Prepare constructive feedback',weak:'give feedback to employee',
+ strong:`I am a team lead preparing a performance conversation with a [role] who has been on my team for [number] months. The goal is feedback that is honest, specific and kind, so that they know what to keep doing and what to improve.
+Facts: strengths I saw: [examples with dates]. Problems I saw: [examples with dates and impact]. Expectation: [what good looks like].
+Write talking points using the SBI model (situation, behaviour, impact) for each point, then 3 open questions I can ask them and a next-steps agreement. Keep it under 300 words and stay respectful.
+If my examples are too vague, tell me what to add instead of guessing.`,
+ need:['Specific examples with dates','The impact on the team or customers','What good performance looks like'],
+ why:['The SBI model keeps feedback about behaviour, not personality.','Open questions turn it into a conversation.','Real examples make it fair and believable.']},
+{ind:'Business & Management',cat:'Projects',title:'Plan a project with risks',weak:'make a project plan',
+ strong:`I am a project manager planning [project, e.g. moving our office to a new building] for a team of 8 people with a deadline of [date] and a budget of [amount].
+Goal: deliver on time without exceeding the budget, because [reason].
+Create: 1) milestones with target dates in a table, 2) tasks grouped by owner role, 3) the top 8 risks with likelihood, impact and a mitigation, 4) a RACI table for the main tasks. Keep it under 500 words.
+List your assumptions, and if key information is missing, ask me instead of guessing.`,
+ need:['Deadline and budget','Team size and roles','Known constraints'],
+ why:['Risks with mitigations are what plans usually lack.','A RACI table makes owners clear.','Assumptions listed up front can be corrected.']},
+{ind:'Business & Management',cat:'Small business',title:'Check a business idea',weak:'is my business idea good',
+ strong:`I am a first-time founder planning [business idea, e.g. a home-tiffin service in Coimbatore] with about [amount] to start.
+Goal: decide whether to start, so that I do not lose savings on a weak idea. Customers: [who]. Competitors I know: [names]. My strengths: [list].
+Give me a SWOT analysis, the 5 riskiest assumptions in this plan with a cheap way to test each, a simple month-by-month cost estimate for 6 months, and a clear recommendation: start, change or stop, in 3 sentences.
+Be realistic about costs and time. If you lack local data, say so instead of guessing, and tell me where to find it.`,
+ need:['Your savings and monthly costs','Who the customers are','Competitors you know'],
+ why:['Testing assumptions cheaply is standard lean-startup practice.','A start/change/stop verdict forces a decision.','Local data gaps are flagged, not invented.']},
+/* ---------- Customer Support ---------- */
+{ind:'Customer Support',cat:'Replies',title:'Reply to an upset customer',weak:'reply to angry customer',
+ strong:`I am a customer support agent at [company]. Write a reply to the customer message below so that the customer feels heard and knows exactly what happens next.
+Facts: what went wrong: [description]. What we can offer: [refund, replacement, date]. Our limits: [what we cannot do].
+Tone: calm, respectful and honest. Structure: 1 sentence of acknowledgement, 1 sentence of apology for the specific problem, the solution with a date, and how to reach us. Keep it under 120 words.
+If a fact is missing, leave a placeholder instead of guessing a promise.
+Customer message:
+[paste message, without personal data]`,
+ need:['The customer message','What you can and cannot offer','Dates for the fix'],
+ why:['Listing your limits stops over-promising.','A fixed structure keeps replies calm.','Removing personal data protects the customer.']},
+{ind:'Customer Support',cat:'Help centre',title:'Write a help-centre FAQ',weak:'write FAQs',
+ strong:`I am a support team lead writing a help page for [product or service] so that customers can solve common problems without contacting us.
+Audience: [type of customer, e.g. first-time users]. Source material: [paste policies, features and steps].
+Write 10 questions customers really ask, with answers under 50 words each. Use simple everyday words, group them under 3 headings, and end with how to contact support.
+Use only the source material. If an answer is not in it, mark it "needs confirmation" instead of guessing.`,
+ need:['Your policies and steps','Real questions from past tickets','Contact details'],
+ why:['Answers limited to your source avoid wrong policy statements.','"Needs confirmation" shows gaps to fill.','Grouping makes the page scannable.']},
+/* ---------- Education ---------- */
+{ind:'Education',cat:'Teaching',title:'Plan a lesson',weak:'make a lesson plan',
+ strong:`I am a [subject] teacher for [class or grade] students in [board, e.g. CBSE]. Create a 45-minute lesson plan on [topic] so that students can [learning goal, e.g. explain photosynthesis in their own words].
+Students: [number], mixed ability, resources: [list].
+Structure: 3 learning objectives using Bloom's taxonomy verbs, a 5-minute starter, main activities with timings, a check for understanding with 3 questions, and a homework task. Add one idea for students who need extra support and one for fast learners. Keep it under 400 words in a table.
+If the syllabus point is unclear, ask me instead of guessing.`,
+ need:['Class, subject and board','Topic and time available','Class size and resources'],
+ why:['Bloom\'s verbs make objectives measurable.','Timings make it usable in a real period.','Support and extension ideas cover mixed ability.']},
+{ind:'Education',cat:'Studying',title:'Build an exam study plan',weak:'make a study plan',
+ strong:`I am a student preparing for [exam, e.g. Class 12 Physics board exam] on [date], which is [number] weeks away. I can study 2 hours on weekdays and 4 hours on weekends.
+Goal: score above [target] by covering the full syllabus and revising twice. My weak topics: [list]. My strong topics: [list].
+Create a week-by-week plan as a table with columns: week, topics, daily tasks and a self-test. Put weak topics first, keep one rest day a week, and add a final-week revision schedule. Keep it under 350 words.
+If the plan is unrealistic for the time I have, say so instead of guessing.`,
+ need:['Exam date and syllabus','Hours you can really study','Weak and strong topics'],
+ why:['Honest study hours prevent an impossible plan.','Weak topics first is a proven approach.','Built-in self-tests turn reading into practice.']},
+{ind:'Education',cat:'Teaching',title:'Create a test paper',weak:'make questions on photosynthesis',
+ strong:`I am a [subject] teacher setting a 20-mark test for [class] on [chapter]. Create it so that it checks understanding, not memorising.
+Format: 5 multiple-choice questions (1 mark each), 3 short answers (2 marks each) and 1 long answer (5 marks), with a marking scheme and the correct answers. Include 30% easy, 50% medium and 20% hard questions, and label the difficulty of each.
+Follow this topic list only: [paste topics]. For example, use a real-life situation in the long answer.
+If a topic is not on my list, say so instead of guessing.`,
+ need:['Chapter and topic list','Total marks and time','Difficulty mix'],
+ why:['A difficulty mix makes the paper fair.','A marking scheme saves you time later.','A topic list keeps questions in the syllabus.']},
+{ind:'Education',cat:'Studying',title:'Summarise a chapter or paper',weak:'summarise this',
+ strong:`I am a college student reading the text below for [course]. Summarise it so that I can revise before my exam on [date].
+Format: a 5-sentence summary, 8 key terms with one-line definitions, the 3 main arguments, and 5 practice questions with short answers.
+Use plain words for a first-year student. Quote the exact lines that support each main argument.
+If the text does not cover something, say so instead of guessing.
+Text:
+[paste text]`,
+ need:['The text itself','Your course level','Your exam date'],
+ why:['Quotes let you check the summary against the source.','Practice questions turn it into revision.','Naming your level sets the vocabulary.']},
+/* ---------- Healthcare ---------- */
+{ind:'Healthcare',cat:'Patient education',title:'Write a health awareness handout',weak:'write about diabetes',
+ strong:`I am a health educator at [clinic or NGO]. Write a one-page awareness handout on [health topic, e.g. diabetes prevention] for [audience, e.g. adults aged 40+ in a rural community with limited reading skills], so that they know the warning signs and when to see a doctor.
+Format: a headline, 5 short sections (what it is, warning signs, who is at risk, simple daily habits, when to see a doctor), each under 40 words, at a Class 8 reading level. End with: "This is general information, not medical advice."
+Use only widely accepted guidance. If you are not sure about a fact, say so instead of guessing, and list the facts a doctor should check before we print it.`,
+ need:['Topic and target audience','Language and reading level','A doctor to review the final text'],
+ why:['A reading level keeps it understandable.','The disclaimer line is built in.','Asking for facts to verify keeps a professional in the loop.']},
+{ind:'Healthcare',cat:'Clinical communication',title:'Write a shift handover (SBAR)',weak:'write handover',
+ strong:`I am a nurse writing a shift handover for the next nurse. Turn the notes below into the SBAR format (situation, background, assessment, recommendation) so that the next nurse can act quickly.
+Keep each section under 40 words and put urgent items first. Use only the facts in my notes; if something is missing, write "not stated" instead of guessing.
+Notes (already de-identified):
+[paste notes without names or ID numbers]`,
+ need:['De-identified notes only','Urgent items','Your hospital\'s AI policy'],
+ why:['SBAR is the standard handover structure.','Only your notes are used, so nothing is invented.','Never paste names or IDs; follow your workplace policy.']},
+/* ---------- Legal & Compliance ---------- */
+{ind:'Legal & Compliance',cat:'Understanding',title:'Understand a contract in plain English',weak:'explain this contract',
+ strong:`I am a small-business owner with no legal training. Explain the contract below in plain English so that I understand what I am agreeing to before I talk to a lawyer.
+Format: a 5-sentence summary; a table of my obligations and the other party's obligations; key dates and amounts; clauses that could cost me money or limit my rights (quote each clause and explain it in 2 lines); and 5 questions I should ask a lawyer.
+This is for understanding only, not legal advice. If a clause is unclear or depends on local law, say so instead of guessing.
+Contract:
+[paste text, with names removed if confidential]`,
+ need:['The contract text','Your concerns','A lawyer to confirm important points'],
+ why:['Quoting each clause lets you verify the explanation.','Questions for a lawyer make your meeting efficient.','Local-law gaps are flagged instead of guessed.']},
+{ind:'Legal & Compliance',cat:'Policies',title:'Draft a company policy',weak:'write company policy',
+ strong:`I am an HR or compliance officer at [company type and size, e.g. a 120-person IT services firm in India]. Draft a [policy, e.g. remote work policy] so that employees know the rules and managers apply them consistently.
+Include: purpose, scope, definitions, rules, responsibilities, exceptions, how to raise a concern, and a review date. Use plain language, numbered clauses and under 500 words.
+Our decisions so far: [list, e.g. 3 days in office].
+Mark any clause that needs legal review with the words LEGAL CHECK. If you are unsure about a law, say so instead of guessing.`,
+ need:['Decisions already made','Company size and location','A person to review legally'],
+ why:['Standard policy sections make it complete.','LEGAL CHECK marks where a lawyer must look.','Your decisions keep the draft aligned with your company.']},
+/* ---------- Finance ---------- */
+{ind:'Finance',cat:'Understanding',title:'Understand financial figures',weak:'explain this balance sheet',
+ strong:`I am a manager with no finance background. Explain the financial figures below so that I can discuss them in a meeting on [date].
+Format: a 5-sentence summary of how the business is doing; a table of 6 key ratios (for example profit margin, current ratio, debt-to-equity) with the number, what it means in plain words and whether it looks healthy; and 3 questions I should ask the finance team.
+This is for understanding only, not financial advice. If the data is not enough to calculate something, say so instead of guessing.
+Figures:
+[paste figures]`,
+ need:['The statements or key numbers','The period they cover','Your meeting date'],
+ why:['Ratios are the standard way to read statements.','Questions for the finance team prepare you.','Missing data is flagged, not estimated.']},
+{ind:'Finance',cat:'Personal',title:'Make a monthly budget',weak:'help me with budget',
+ strong:`I am an individual earning [amount] a month, with these fixed costs: [rent, EMI, school fees]. My goal is to save [amount or percent] a month, so that I can [purpose, e.g. build a 6-month emergency fund].
+Here are my last month's expenses: [paste list or CSV, without account numbers].
+Group the expenses into needs, wants and savings, show them in a table with percentages, point out the 3 biggest areas to cut with a realistic amount for each, and give a 30-day plan. Keep it under 300 words and use rupees.
+This is general information, not financial advice. If the data is incomplete, say so instead of guessing.`,
+ need:['Income and fixed costs','Last month\'s expenses','Your saving goal'],
+ why:['Needs, wants and savings is a common budgeting split.','Realistic cut amounts are easier to follow.','Account numbers should never be pasted.']},
+/* ---------- Research & Data ---------- */
+{ind:'Research & Data',cat:'Research',title:'Compare several sources',weak:'compare these',
+ strong:`I am a researcher comparing the 3 sources below on [topic] so that I can write a balanced summary.
+For each source give: main claim, evidence used, date and any limits. Then give a table showing where the sources agree and disagree, and a 5-sentence balanced conclusion. Quote the exact line for each claim.
+Use only these sources. If they do not answer something, say so instead of guessing, and suggest what to look for next.
+Sources:
+[paste or attach text]`,
+ need:['The source texts','Your question','How you will cite them'],
+ why:['Quoted lines keep the AI honest.','An agree/disagree table shows the real picture.','"Only these sources" stops outside claims.']},
+{ind:'Research & Data',cat:'Analysis',title:'Find patterns in survey data',weak:'analyse my survey',
+ strong:`I am an analyst at [organisation]. Analyse the survey data below to find what customers or staff think about [topic], so that we can decide [decision].
+Data: [number] responses; columns: [list].
+Give: the 5 most important findings with the numbers behind each, differences between groups (for example by age or region), 3 surprising results and 3 recommended actions. Show key numbers in a table and keep it under 350 words.
+Say how reliable the results are given the sample size. If a conclusion is not supported by the data, say so instead of guessing.
+Data:
+[paste CSV rows or summary]`,
+ need:['The data (anonymised)','The decision you need to make','How many responses you have'],
+ why:['Naming the decision focuses the analysis.','Reliability notes prevent over-claiming.','Group differences are where insight usually is.']},
+/* ---------- Writing & Content ---------- */
+{ind:'Writing & Content',cat:'Articles',title:'Write a blog article',weak:'write a blog on healthy eating',
+ strong:`I am a content writer for [website or business]. Write a blog article about [topic] for [audience, e.g. working professionals in their 30s] so that readers [goal, e.g. subscribe to our newsletter].
+Format: 3 headline options, a 2-line introduction, 4 sections with subheadings, a short conclusion and a call to action. Keep it to 600 words in a friendly, conversational tone at a Class 10 reading level. Use these keywords naturally: [list].
+Use only facts I give; mark any statistic that needs a source with the words NEEDS SOURCE.
+If something is unclear, ask me instead of guessing.`,
+ need:['Topic and audience','Facts or sources you trust','Keywords and word count'],
+ why:['A goal for the reader shapes the call to action.','NEEDS SOURCE shows what to verify before publishing.','Reading level controls complexity.']},
+{ind:'Writing & Content',cat:'Editing',title:'Proofread and polish my text',weak:'make this better',
+ strong:`I am a [role] writing a [type of text, e.g. email to a client] for [audience]. Improve the text below so that it is clear, polite and about 20% shorter.
+Keep my meaning and my voice. Fix grammar and spelling, then give the improved text first, followed by a list of the 5 most important changes and why.
+If a sentence is unclear and you cannot tell what I mean, ask me instead of guessing.
+Text:
+[paste text]`,
+ need:['Your text','Who will read it','What tone you want'],
+ why:['Keeping your voice avoids a robotic rewrite.','The change list teaches you.','A length target prevents padding.']},
+{ind:'Writing & Content',cat:'Video',title:'Write a 60-second video script',weak:'write script for a video on health',
+ strong:`I am a content creator making a 60-second explainer video on [topic] for [audience, e.g. adults on WhatsApp and YouTube Shorts], so that viewers [action, e.g. get tested and share the video].
+Format: a table with 5 scenes and columns: time, what we see, narration (under 25 words) and on-screen text. Start with a hook in the first 5 seconds and end with a clear call to action.
+Use simple spoken language in [English, Tamil or Hindi]. Facts to include: [list]. Use only these facts, and mark anything uncertain instead of guessing.`,
+ need:['Topic, audience and language','Verified facts','The action you want viewers to take'],
+ why:['A scene table is ready for editing.','A hook in 5 seconds suits short video.','Only your facts are used, which matters for awareness content.']},
+/* ---------- Creative ---------- */
+{ind:'Creative',cat:'Stories',title:'Outline a moral story',weak:'write a moral story',
+ strong:`I am a storyteller creating a short moral story for [audience, e.g. children aged 8-12], so that they remember the lesson: [moral, e.g. do not speak without knowing the facts].
+Setting: [place and time]. Main characters: [names with one trait each].
+Give a 7-scene outline: for each scene, 2 sentences on what happens and the emotion it should create. Include one turning point and a gentle ending that states the moral in one line. Keep the language simple and suitable for children.
+Then suggest a title and 3 questions to discuss after reading. If something is unclear, ask me instead of guessing.`,
+ need:['The moral in one line','Audience age','Characters and setting'],
+ why:['Stating the moral first shapes the whole plot.','A scene outline is easy to adjust before writing.','Discussion questions add classroom value.']},
+/* ---------- Career ---------- */
+{ind:'Career',cat:'Resume',title:'Tailor my resume to a job ad',weak:'improve my resume',
+ strong:`I am a [current role] with [number] years of experience applying for the role in the job ad below. Rewrite my resume bullets so that they match the ad and pass an applicant-tracking system.
+Use the CAR format (challenge, action, result) with numbers where I gave them. Write 5 bullets for my most recent job, each under 25 words and starting with a strong verb. Then list 5 keywords from the ad that my resume should include and where to add them.
+If a number is missing, put [add number] and ask me for it instead of guessing.
+Job ad:
+[paste job ad]
+My experience:
+[paste your resume text]`,
+ need:['The job ad','Your real achievements with numbers','Your current resume'],
+ why:['CAR bullets show results, not duties.','Keywords from the ad help screening software.','Missing numbers are requested, not invented.']},
+{ind:'Career',cat:'Applications',title:'Write a cover letter',weak:'write cover letter',
+ strong:`I am applying for [job title] at [company]. Write a cover letter so that the hiring manager sees why I fit this role and invites me to an interview.
+My 3 most relevant strengths with proof: [strength and example with numbers]. Why this company: [reason]. Tone: confident and humble.
+Format: 3 short paragraphs under 200 words in total, starting with a specific opening line.
+Use only what I told you. If a detail is missing, ask me instead of guessing.`,
+ need:['Job ad','3 strengths with proof','Why you want this company'],
+ why:['Proof with numbers beats claims.','A word limit keeps it readable.','A specific opening line avoids the usual cliché.']},
+/* ---------- Everyday life ---------- */
+{ind:'Everyday life',cat:'Travel',title:'Plan a trip',weak:'plan a trip to Goa',
+ strong:`I am planning a 4-day trip to [place] in [month] for [number] people with a budget of [amount] per person.
+Our interests: [food, beaches, history]. Constraints: [kids, senior citizens, vegetarian, mobility].
+Create a day-by-day itinerary as a table with columns: time, place, how to get there, cost estimate and a tip. Group nearby places to save travel time and include one rest period each day. For example, a row looks like: 9:00 | Fort Aguada | 20 min by taxi | Rs 300 | go early to avoid crowds.
+Mention anything I should book in advance. Opening hours, prices and weather change, so list what I should confirm before I go instead of guessing.`,
+ need:['Dates, budget and group','Interests and constraints','How you will travel'],
+ why:['Grouping nearby places saves hours.','A confirm-before-you-go list covers changing facts.','Constraints such as kids or seniors change the plan.']},
+{ind:'Everyday life',cat:'Cooking',title:'Cook with what I have',weak:'what should I cook',
+ strong:`I am cooking for [number] people tonight and have these ingredients: [list]. Suggest 3 dishes I can make in under 45 minutes using mostly these items.
+Dietary needs: [vegetarian, allergies, spice level]. Equipment: [stove, pressure cooker, oven].
+For each dish give: ingredients with quantities, numbered steps, cooking time and one tip. Mark anything I need to buy. Keep it simple for a beginner.
+If an allergy could be a risk in any dish, say so, and if you are not sure about a food-safety detail, tell me instead of guessing.`,
+ need:['Ingredients you have','Allergies and diet','Time and equipment'],
+ why:['A time limit gives realistic dishes.','Allergies are stated up front for safety.','Marking what to buy avoids a surprise.']},
+{ind:'Everyday life',cat:'Shopping',title:'Compare products before buying',weak:'which phone is best',
+ strong:`I am a buyer choosing a [product, e.g. smartphone] with a budget of [amount]. My priorities, in order: [1, 2, 3]. I will use it for [how].
+Compare 3 options in a table with columns: price, key features, strengths, weaknesses and who it suits. Then recommend one in 3 sentences and say what would change your recommendation.
+Prices and models change, so tell me what to confirm on the seller's website instead of guessing current prices.`,
+ need:['Budget and priorities in order','How you will use it','Models you are considering'],
+ why:['Ranked priorities decide the winner.','The "what would change it" line shows how firm the advice is.','Current prices must be checked on the seller\'s site.']},
+/* ---------- Language ---------- */
+{ind:'Language',cat:'Translation',title:'Translate with the right tone',weak:'translate to Tamil',
+ strong:`I am a [role] writing to [audience, e.g. parents of my students]. Translate the message below from English into [Tamil] so that it sounds natural and respectful, not word-for-word.
+Tone: [formal or friendly]. Keep names, dates and numbers unchanged. Then give the pronunciation in English letters (for example, one line per sentence), and one alternative for any phrase where you are not sure of the best wording.
+Format: one paragraph per original paragraph, no extra commentary.
+If a word has no good equivalent, say so instead of guessing.
+Message:
+[paste message]`,
+ need:['The message','Who will read it','Formal or friendly tone'],
+ why:['Naming the reader gets the right politeness level.','Pronunciation helps if you will speak it.','Flagging uncertain phrases shows where a native speaker should check.']},
+/* ---------- Operations & Quality ---------- */
+{ind:'Operations & Quality',cat:'Procedures',title:'Write a standard operating procedure',weak:'write SOP',
+ strong:`I am a quality supervisor in a [industry, e.g. food manufacturing] plant. Write a standard operating procedure (SOP) for [process, e.g. cleaning the packing line] so that any trained operator can follow it consistently and safely.
+Include: purpose, scope, responsibilities, materials and safety gear, numbered steps (one action each), a quality check after the key steps, records to keep, and what to do if something goes wrong. Keep it under 400 words in simple words.
+Our rules and standards: [list regulations or internal rules].
+If a safety detail depends on our equipment or local rules, flag it for review instead of guessing.`,
+ need:['The real process steps','Safety and regulatory rules','Who approves the SOP'],
+ why:['One action per step is the SOP standard.','Safety details are flagged for expert review.','A "what if it goes wrong" section is often missing.']},
+{ind:'Operations & Quality',cat:'Problem solving',title:'Find a root cause (5 Whys)',weak:'why did this fail',
+ strong:`I am an operations manager investigating [problem, e.g. a 12% rise in product defects last month] so that we can stop it from happening again.
+Facts: when it started: [date]. Where it happens: [line, shift, location]. What changed recently: [list]. Data we have: [numbers].
+Use the 5 Whys method and a fishbone (cause and effect) list across people, process, machines, materials, measurement and environment. Give the 3 most likely root causes with the evidence needed to confirm each, plus 1 quick fix and 1 lasting fix per cause.
+If the facts are not enough to be sure, say so instead of guessing.`,
+ need:['When and where it happens','What changed recently','Any data or measurements'],
+ why:['5 Whys plus a fishbone is a standard quality method.','Evidence-to-confirm stops jumping to conclusions.','Quick and lasting fixes serve both needs.']},
+/* ---------- Government & NGO ---------- */
+{ind:'Government & NGO',cat:'Campaigns',title:'Plan an awareness campaign',weak:'plan an awareness campaign',
+ strong:`I am a programme officer at [NGO or department] planning a 4-week awareness campaign on [topic, e.g. diabetes screening] in [region], with a budget of [amount] and [number] volunteers.
+Goal: [measurable goal, e.g. 2,000 people screened]. Audience: [who, languages, literacy level].
+Create: the 3 key messages in simple language, the best channels for this audience (for example WhatsApp, local events, radio), a week-by-week action table, a simple way to measure results, and the top 5 risks.
+Keep it under 450 words. If you lack local information, say so instead of guessing.`,
+ need:['Measurable goal','Audience languages and literacy','Budget and volunteers'],
+ why:['A measurable goal allows a real result check.','Channels matched to the audience beat generic ones.','Risks and measurement are what funders ask for.']},
+{ind:'Government & NGO',cat:'Funding',title:'Write a funding proposal',weak:'write a proposal',
+ strong:`I am a project lead at [organisation] writing a funding proposal to [funder] for [project] so that we receive [amount].
+Facts: problem: [with numbers]. Who benefits: [number of people]. Our activities: [list]. Timeline: [months]. Budget: [breakdown]. Past results: [numbers].
+Write: an executive summary under 120 words, the problem statement, SMART objectives, activities and timeline in a table, expected outcomes with indicators, and a budget summary. Use clear, simple, formal language.
+Use only my facts. If key evidence is missing, list it under "Information needed" instead of guessing.`,
+ need:['Evidence of the problem','Budget breakdown','Past results with numbers'],
+ why:['Funders look for SMART objectives and indicators.','An "Information needed" list shows what to collect.','Only your facts are used, so claims are defensible.']}
+];
+
+EXAMPLES.push(...MORE_EX);
+const IND_MAP={'Practise a technical interview':'Career'};
+const NEED_IT={
+ 'Fix an error or stack trace':['The exact error message','Language and versions','The code that causes it'],
+ 'Read application logs':['50-200 relevant log lines','When the problem started','The service name'],
+ 'Review a pull request':['The code or diff','What it does and the language','What matters most (security, speed)'],
+ 'Write unit tests':['The function','The test framework','The expected behaviour'],
+ 'Understand legacy code':['The code','What you need to change','Your experience level'],
+ 'Write a pull request description':['Changed files or a diff summary','Why the change was made','How you tested it'],
+ 'Speed up a slow SQL query':['Database and version','Schema and indexes','The query and its execution plan'],
+ 'Write an admin script':['Operating system and shell','Folder paths','Your safety rules'],
+ 'Write a runbook for on-call':['The task and environment','The exact commands','What can go wrong'],
+ 'Write a blameless postmortem':['The timeline','Impact numbers','The known root cause'],
+ 'Update stakeholders about an outage':['What broke and when','Who is affected','Expected fix time'],
+ 'Turn a request into a Jira story':['The request','Who the user is','Constraints'],
+ 'Compare technology options':['Requirements','Team skills','Budget'],
+ 'Practise a technical interview':['Your role and level','The topic','How much time you have']};
+EXAMPLES.forEach(e=>{if(!e.ind)e.ind=IND_MAP[e.title]||'IT';if(!e.need&&NEED_IT[e.title])e.need=NEED_IT[e.title];});
+const IND_ORDER=['IT','Marketing & Sales','Business & Management','Customer Support','Education','Healthcare','Legal & Compliance','Finance','Research & Data','Writing & Content','Creative','Career','Everyday life','Language','Operations & Quality','Government & NGO'];
+let exCat='All',exQuery='';const exOpen=new Set();
+const scoreOf=x=>scorePrompt(x.replace(/\[([^\]]+)\]/g,'$1')).total;
+function renderExamples(){
+  const cEl=document.getElementById('exCats'),lEl=document.getElementById('exList');
+  const present=IND_ORDER.filter(i=>EXAMPLES.some(e=>e.ind===i));
+  cEl.innerHTML='';
+  ['All',...present].forEach(c=>{const n=c==='All'?EXAMPLES.length:EXAMPLES.filter(e=>e.ind===c).length;
+    const b=document.createElement('button');b.type='button';b.textContent=c+' ('+n+')';if(c===exCat)b.className='on';b.onclick=()=>{exCat=c;renderExamples();};cEl.append(b);});
+  const q=exQuery.trim().toLowerCase();
+  const list=EXAMPLES.filter(e=>(exCat==='All'||e.ind===exCat)&&(!q||(e.title+' '+e.ind+' '+e.cat+' '+e.weak+' '+e.strong).toLowerCase().includes(q)));
+  document.getElementById('exCount').textContent=list.length?(list.length+' example'+(list.length===1?'':'s')):'No examples match. Try a shorter word, or choose All.';
+  lEl.innerHTML='';
+  list.forEach(e=>{
+    const d=document.createElement('details');d.className='ex';d.open=exOpen.has(e.title);
+    d.addEventListener('toggle',()=>{d.open?exOpen.add(e.title):exOpen.delete(e.title);});
+    const ws=scoreOf(e.weak),ss=scoreOf(e.strong);
+    const sm=document.createElement('summary');
+    sm.innerHTML='<span class="ttl"></span><span class="tag"></span><span class="sc"></span>';
+    sm.querySelector('.ttl').textContent=e.title;sm.querySelector('.tag').textContent=e.ind;
+    sm.querySelector('.sc').textContent='Score '+ws+' → '+ss+' / 100';
+    d.append(sm);
+    const b=document.createElement('div');b.className='exbody';
+    const mk=(tag,txt)=>{const x=document.createElement(tag);x.textContent=txt;return x;};
+    const p1=document.createElement('pre');p1.className='pv';p1.textContent=e.weak;
+    const p2=document.createElement('pre');p2.className='pv';p2.textContent=e.strong;
+    b.append(mk('h4','What most people type ('+ws+'/100, about '+fmt(estimate(e.weak,'prose'))+' tokens)'),p1,
+             mk('h4','A stronger version ('+ss+'/100 once filled in, about '+fmt(estimate(e.strong,'prose'))+' tokens)'),p2);
+    if(e.need&&e.need.length){b.append(mk('h4','Have this ready'));const u=document.createElement('ul');e.need.forEach(w=>u.append(mk('li',w)));b.append(u);}
+    b.append(mk('h4','Why it works'));const u2=document.createElement('ul');e.why.forEach(w=>u2.append(mk('li',w)));b.append(u2);
+    const act=document.createElement('div');act.className='actions';
+    const b1=mk('button','Use the stronger prompt');b1.type='button';b1.className='btn main small';
+    b1.onclick=()=>{t.value=e.strong;update();t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();};
+    const b2=mk('button','Try Improve on the weak one');b2.type='button';b2.className='btn small';
+    b2.onclick=()=>{t.value=e.weak;update();document.getElementById('improve').click();};
+    act.append(b1,b2);b.append(act);d.append(b);lEl.append(d);
+  });
+}
+document.getElementById('exSearch').addEventListener('input',ev=>{exQuery=ev.target.value;renderExamples();});
+renderExamples();
+
+/* ============ FRAMEWORKS ============ */
+const FW=[
+ ['SMART goals','Goals and targets','Write each goal using SMART: specific, measurable, achievable, relevant and time-bound.'],
+ ['SWOT','Business, career, projects','Structure the analysis as a SWOT table: strengths, weaknesses, opportunities and threats.'],
+ ['STAR','Interviews and appraisals','Use the STAR method: situation, task, action and result.'],
+ ['CAR','Resume bullets','Write each bullet in CAR format: challenge, action and result, with numbers where I gave them.'],
+ ['SBAR','Healthcare handover','Use the SBAR format: situation, background, assessment and recommendation.'],
+ ['SBI','Giving feedback','Structure the feedback using SBI: situation, behaviour and impact.'],
+ ['5 Whys','Root-cause analysis','Use the 5 Whys method to trace the root cause, and show each why on its own line.'],
+ ['RACI','Project roles','Include a RACI table showing who is responsible, accountable, consulted and informed for each task.'],
+ ['OKRs','Team goals','Write one objective and 3 measurable key results with targets.'],
+ ['AIDA','Marketing copy','Structure the copy with AIDA: attention, interest, desire and action.'],
+ ['PESTLE','Outside-world analysis','Analyse the external environment using PESTLE: political, economic, social, technological, legal and environmental factors.'],
+ ['Bloom\'s taxonomy','Learning objectives','Write the learning objectives using Bloom\'s taxonomy verbs, from remember and understand up to analyse and create.'],
+ ['Eisenhower matrix','Prioritising tasks','Sort the tasks into an Eisenhower matrix: urgent and important, important but not urgent, urgent but not important, and neither.'],
+ ['BLUF','Clear workplace writing','Start with the answer first (bottom line up front), then give the supporting points in order of importance.'],
+ ['SCQA','Reports and proposals','Structure the writing as situation, complication, question and answer.'],
+ ['Given/When/Then','Acceptance criteria','Write the acceptance criteria in Given/When/Then form.'],
+ ['GROW','Coaching conversations','Use the GROW coaching model: goal, reality, options and will.'],
+ ['5W1H','Reporting facts','Cover who, what, when, where, why and how.'],
+ ['Decision record','Architecture and big decisions','Write it as a decision record: context, options considered, decision and consequences.']
+];
+const fwEl=document.getElementById('fwList');
+FW.forEach(([n,use,line])=>{
+  const l=document.createElement('label');l.className='addon';
+  const c=document.createElement('input');c.type='checkbox';
+  c.onchange=()=>{if(c.checked){if(!t.value.includes(line))t.value=(t.value.trimEnd()+'\n'+line).trim();}else t.value=t.value.replace('\n'+line,'').replace(line,'').trim();update();};
+  const sp=document.createElement('span'),bb=document.createElement('b'),s1=document.createElement('small'),s2=document.createElement('small');
+  bb.textContent=n;s1.textContent=use;s2.textContent=line;s2.style.fontStyle='italic';sp.append(bb,s1,s2);l.append(c,sp);fwEl.append(l);
+});
 /* ============ SETTINGS YOU CAN EDIT ============ */
 const FEEDBACK_URL='https://forms.gle/BGy4ys8EZoA2WVLx8'; // paste your Google Form or email link here, for example 'mailto:you@example.com'. Leave empty to hide the Give feedback button at the top.
 const DONATE_URL=''; // paste your Buy Me a Coffee, Ko-fi or payment page link here. Leave empty to hide the line.
 if(DONATE_URL){document.getElementById('donlink').href=DONATE_URL;document.getElementById('donline').hidden=false;}
 if(FEEDBACK_URL){const fb=document.getElementById('fbbtn');fb.href=FEEDBACK_URL;fb.hidden=false;}
+const GOATCOUNTER_URL=''; // visit counter: after you sign up at goatcounter.com, paste your address here, for example 'https://yourname.goatcounter.com/count'. Leave empty for no counting.
+if(GOATCOUNTER_URL){const g=document.createElement('script');g.async=true;g.dataset.goatcounter=GOATCOUNTER_URL;g.src='https://gc.zgo.at/count.js';document.head.append(g);document.getElementById('analyticsNote').hidden=false;}
+const SHOW_COUNTER=true; // show "Visits so far: N" in the footer. Needs GOATCOUNTER_URL above, and the setting "Allow adding visitor counts on your website" turned on in your GoatCounter site settings. Set to false to hide the number but keep counting.
+if(GOATCOUNTER_URL&&SHOW_COUNTER){try{
+  const base=GOATCOUNTER_URL.replace(/\/count\/?$/,'');
+  fetch(base+'/counter/TOTAL.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+    if(j&&j.count){const el=document.getElementById('visitCount');el.textContent='Visits so far: '+j.count;el.hidden=false;}
+  }).catch(()=>{});
+}catch(e){}}
 /* ============ TABS + THEME ============ */
 document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
   tb.addEventListener('click',()=>{
@@ -866,5 +1495,133 @@ document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
   btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('pc_theme',root.dataset.theme);}catch(e){}label();};
   label();
 })();
+/* ============ SAVED PROMPTS (stored only in this browser) ============ */
+(function(){
+  const K_ON='pc_save',K_H='pc_hist',K_D='pc_draft',MAX=5;
+  const ls={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+  const on=()=>ls.get(K_ON)!=='0';
+  const hist=()=>{try{const a=JSON.parse(ls.get(K_H)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.t==='string'):[];}catch(e){return [];}};
+  const listEl=$('savedList'),sumEl=$('savedSum'),chk=$('saveOn');
+  function render(){
+    const h=on()?hist():[];
+    sumEl.textContent='Saved prompts ('+h.length+')';
+    listEl.innerHTML='';
+    if(!h.length){const li=document.createElement('li');li.textContent=on()?'Nothing saved yet. A prompt is saved when you press Improve or Copy.':'Saving is off.';li.className='note';listEl.append(li);}
+    h.forEach((x,i)=>{
+      const li=document.createElement('li');
+      const pv=document.createElement('span');pv.className='pv';pv.textContent=x.t.replace(/\s+/g,' ');pv.title=x.t.slice(0,300);
+      const sc=document.createElement('span');sc.className='sc';sc.textContent=scorePrompt(x.t).total+'/100';
+      const use=document.createElement('button');use.type='button';use.className='btn';use.textContent='Use';
+      use.onclick=()=>{t.value=x.t;update();t.focus();};
+      const rm=document.createElement('button');rm.type='button';rm.className='btn';rm.textContent='Remove';rm.setAttribute('aria-label','Remove this saved prompt');
+      rm.onclick=()=>{const a=hist();a.splice(i,1);ls.set(K_H,JSON.stringify(a));render();};
+      li.append(pv,sc,use,rm);listEl.append(li);
+    });
+  }
+  window.pcSave=function(text){
+    if(!on()||!text||wordCount(text)<3)return;
+    const a=hist().filter(x=>x.t!==text);a.unshift({t:text,ts:Date.now()});
+    ls.set(K_H,JSON.stringify(a.slice(0,MAX)));render();
+  };
+  chk.checked=on();
+  chk.onchange=()=>{
+    if(chk.checked)ls.set(K_ON,'1');
+    else{ls.set(K_ON,'0');ls.del(K_H);ls.del(K_D);}
+    render();
+  };
+  $('saveClear').onclick=()=>{ls.del(K_H);ls.del(K_D);render();$('savedNote').textContent='Cleared. Nothing is saved on this device now.';};
+  // draft autosave
+  let timer=null;
+  const _upd=update;
+  update=function(){_upd.apply(this,arguments);clearTimeout(timer);timer=setTimeout(()=>{if(!on())return;if(t.value.trim())ls.set(K_D,t.value);else ls.del(K_D);},500);};
+  // restore last draft
+  if(on()&&!t.value.trim()){
+    const d=ls.get(K_D);
+    if(d&&d.trim()){t.value=d;$('savedNote').textContent='Your last prompt was restored. Your saved prompts stay in this browser only and are never uploaded.';}
+  }
+  render();
+})();
+
+/* ============ BEFORE / AFTER SCORE CARD ============ */
+(function(){
+  const msg=txt=>{$('baMsg').textContent=txt;setTimeout(()=>{$('baMsg').textContent='';},3500);};
+  const siteLink=()=>/^https?:/.test(location.protocol)?location.origin+location.pathname:'';
+  const gcol=v=>v>=75?'#17714B':v>=40?'#8F4B00':'#B3261E';
+  function wrap(ctx,text,maxW,maxLines){
+    const out=[];
+    String(text).split('\n').forEach(par=>{
+      const words=par.split(/\s+/).filter(Boolean);
+      if(!words.length){out.push('');return;}
+      let line='';
+      words.forEach(w=>{const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w;}else line=test;});
+      out.push(line);
+    });
+    if(out.length>maxLines){out.length=maxLines;out[maxLines-1]=out[maxLines-1].replace(/\s*\S*$/,'')+' ...';}
+    return out;
+  }
+  async function draw(){
+    if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
+    const before=baseline,after=t.value,sb=scorePrompt(before).total,sa=scorePrompt(after).total;
+    const W=1200,P=56,GAP=28,colW=(W-2*P-GAP)/2,LH=30,MAXL=9;
+    const F='"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif',H='"Bricolage Grotesque","Albert Sans",system-ui,sans-serif';
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+    ctx.font='400 21px '+F;
+    const lb=wrap(ctx,before,colW-40,MAXL),la=wrap(ctx,after,colW-40,MAXL);
+    const rows=Math.max(lb.length,la.length,3),boxH=rows*LH+86;
+    const link=siteLink(),H0=104,scoreH=150,footH=link?110:84;
+    const Ht=H0+scoreH+boxH+footH;
+    cv.width=W;cv.height=Ht;
+    ctx.fillStyle='#F6F4FA';ctx.fillRect(0,0,W,Ht);
+    ctx.fillStyle='#4B2A66';ctx.fillRect(0,0,W,H0);
+    ctx.fillStyle='#fff';ctx.font='800 36px '+H;ctx.textBaseline='alphabetic';ctx.fillText('Prompt Coach',P,66);
+    ctx.fillStyle='#F2B01E';ctx.font='600 22px '+F;ctx.textAlign='right';ctx.fillText('Before and after',W-P,64);ctx.textAlign='left';
+    // score row
+    let y=H0+34;
+    ctx.fillStyle='#5E536E';ctx.font='600 20px '+F;ctx.fillText('Prompt score',P,y);
+    y+=82;let x=P;
+    ctx.font='800 84px '+H;ctx.fillStyle=gcol(sb);ctx.fillText(String(sb),x,y);x+=ctx.measureText(String(sb)).width+22;
+    ctx.fillStyle='#5E536E';ctx.font='700 56px '+H;ctx.fillText('→',x,y-6);x+=ctx.measureText('→').width+22;
+    ctx.font='800 84px '+H;ctx.fillStyle=gcol(sa);ctx.fillText(String(sa),x,y);x+=ctx.measureText(String(sa)).width+12;
+    ctx.fillStyle='#5E536E';ctx.font='600 28px '+F;ctx.fillText('/ 100',x,y);x+=ctx.measureText('/ 100').width+24;
+    if(sa>sb){const tx='+'+(sa-sb)+' points';ctx.font='800 24px '+F;const w=ctx.measureText(tx).width+28;
+      ctx.fillStyle='#F2B01E';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y-40,w,44,22):ctx.rect(x,y-40,w,44);ctx.fill();
+      ctx.fillStyle='#231A2E';ctx.fillText(tx,x+14,y-9);}
+    // columns
+    const top=H0+scoreH;
+    [[before,lb,'Before',P,sb],[after,la,'After',P+colW+GAP,sa]].forEach(([full,lines,title,cx,sc])=>{
+      ctx.fillStyle='#fff';ctx.strokeStyle='#DAD2E6';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect?ctx.roundRect(cx,top,colW,boxH,16):ctx.rect(cx,top,colW,boxH);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#231A2E';ctx.font='700 21px '+F;
+      ctx.fillText(title+' · ~'+fmt(estimate(full))+' tokens',cx+20,top+38);
+      ctx.font='400 21px '+F;
+      lines.forEach((l,i)=>ctx.fillText(l,cx+20,top+80+i*LH));
+    });
+    // footer
+    let fy=top+boxH+42;
+    ctx.fillStyle='#5E536E';ctx.font='500 19px '+F;
+    ctx.fillText('The score checks how a prompt is written. It does not measure answer quality.',P,fy);
+    if(link){fy+=32;ctx.fillStyle='#4B2A66';ctx.font='700 21px '+F;ctx.fillText('Try it free: '+link,P,fy);}
+    return cv;
+  }
+  $('baCard').onclick=async()=>{
+    if(baseline===null)return;
+    try{
+      const cv=await draw();
+      cv.toBlob(b=>{
+        if(!b){msg('Could not make the card in this browser.');return;}
+        const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='prompt-coach-score-card.png';
+        document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+        msg('Card downloaded.');
+      },'image/png');
+    }catch(e){msg('Could not make the card in this browser.');}
+  };
+  $('baText').onclick=async()=>{
+    if(baseline===null)return;
+    const sb=scorePrompt(baseline).total,sa=scorePrompt(t.value).total,link=siteLink();
+    const txt='Prompt Coach score: '+sb+' → '+sa+' / 100'+(sa>sb?' (+'+(sa-sb)+')':'')+'\n\nBEFORE (~'+fmt(estimate(baseline))+' tokens):\n'+baseline+'\n\nAFTER (~'+fmt(estimate(t.value))+' tokens):\n'+t.value+(link?'\n\nTry it free: '+link:'');
+    try{await navigator.clipboard.writeText(txt);msg('Copied.');}catch(e){msg('Could not copy. Select the text and copy it by hand.');}
+  };
+})();
+
 update();
 </script></body></html>
