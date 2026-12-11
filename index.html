@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prompt Coach: check your prompt and file size before you send it</title>
+<title>Prompt Ruler: check your prompt and file size before you send it</title>
 <meta name="description" content="Free tool to write clearer AI prompts for work, study and daily life, with 50+ examples across professions, and to estimate the size (tokens) of your text, PDF, Excel, CSV, JSON and image files for Claude, ChatGPT and Gemini. Everything runs in your browser.">
 <meta name="theme-color" content="#4B2A66">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%234B2A66'/%3E%3Crect x='8' y='19' width='28' height='9' rx='2' fill='%23F2B01E'/%3E%3Cpath d='M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5' stroke='%234B2A66' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Prompt Coach">
+<meta property="og:title" content="Prompt Ruler">
 <meta property="og:description" content="Write a clearer AI prompt and see its size before you send it. Free, private, works with Claude, ChatGPT and Gemini.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- LINK PREVIEW IMAGE: after you publish, add this line inside <head> with your real address, and upload og-image.png next to index.html:
@@ -198,7 +198,7 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
 <header class="top">
  <div class="brand">
   <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#4B2A66"/><rect x="8" y="19" width="28" height="9" rx="2" fill="#F2B01E"/><path d="M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5" stroke="#4B2A66" stroke-width="2" stroke-linecap="round"/></svg>
-  <div><h1>Prompt Coach</h1><p>Write a clearer prompt. See its size before you send it.</p></div>
+  <div><h1>Prompt Ruler</h1><p>Write a clearer prompt. See its size before you send it.</p></div>
  </div>
  <div class="ctl">
   <label>AI you will use <select id="fam">
@@ -343,12 +343,12 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
  </section>
 </main>
 
-<noscript><p style="padding:16px;max-width:60ch;margin:0 auto">Prompt Coach needs JavaScript. Please turn it on in your browser and reload this page.</p></noscript>
+<noscript><p style="padding:16px;max-width:60ch;margin:0 auto">Prompt Ruler needs JavaScript. Please turn it on in your browser and reload this page.</p></noscript>
 <footer class="wrap">All counts are estimates, not exact: every AI uses its own tokenizer, and most do not publish it. Expect roughly &plusmn;20% for English and more for other languages. Image, PDF and file rules follow the published documentation of Anthropic, OpenAI and Google at the time of writing. Limits change, so check your AI&rsquo;s current documentation. Tips are simple rules.
 <p><strong>Private by design.</strong> Nothing you type or attach is uploaded or stored by this tool. Your AI, size limit and light or dark choice are saved on this device only. Like any website, the page loads its fonts from Google Fonts and its PDF and Excel readers from cdnjs, which can see your IP address. <span id="analyticsNote" hidden>Visits are counted anonymously (number of visits and country only) with GoatCounter, which uses no cookies and does not track individuals. Your prompt text and files are never sent to it.</span></p>
-<p>Prompt Coach is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
+<p>Prompt Ruler is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
 <p id="visitCount" hidden></p>
-<p id="donline" hidden>Prompt Coach is free. If it helped you, you can <a id="donlink" href="#" target="_blank" rel="noopener noreferrer">support it here</a>.</p>
+<p id="donline" hidden>Prompt Ruler is free. If it helped you, you can <a id="donlink" href="#" target="_blank" rel="noopener noreferrer">support it here</a>.</p>
 </footer>
 <script>
 let fileTotal=0;
@@ -1573,7 +1573,7 @@ document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
     cv.width=W;cv.height=Ht;
     ctx.fillStyle='#F6F4FA';ctx.fillRect(0,0,W,Ht);
     ctx.fillStyle='#4B2A66';ctx.fillRect(0,0,W,H0);
-    ctx.fillStyle='#fff';ctx.font='800 36px '+H;ctx.textBaseline='alphabetic';ctx.fillText('Prompt Coach',P,66);
+    ctx.fillStyle='#fff';ctx.font='800 36px '+H;ctx.textBaseline='alphabetic';ctx.fillText('Prompt Ruler',P,66);
     ctx.fillStyle='#F2B01E';ctx.font='600 22px '+F;ctx.textAlign='right';ctx.fillText('Before and after',W-P,64);ctx.textAlign='left';
     // score row
     let y=H0+34;
@@ -1618,7 +1618,7 @@ document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
   $('baText').onclick=async()=>{
     if(baseline===null)return;
     const sb=scorePrompt(baseline).total,sa=scorePrompt(t.value).total,link=siteLink();
-    const txt='Prompt Coach score: '+sb+' → '+sa+' / 100'+(sa>sb?' (+'+(sa-sb)+')':'')+'\n\nBEFORE (~'+fmt(estimate(baseline))+' tokens):\n'+baseline+'\n\nAFTER (~'+fmt(estimate(t.value))+' tokens):\n'+t.value+(link?'\n\nTry it free: '+link:'');
+    const txt='Prompt Ruler score: '+sb+' → '+sa+' / 100'+(sa>sb?' (+'+(sa-sb)+')':'')+'\n\nBEFORE (~'+fmt(estimate(baseline))+' tokens):\n'+baseline+'\n\nAFTER (~'+fmt(estimate(t.value))+' tokens):\n'+t.value+(link?'\n\nTry it free: '+link:'');
     try{await navigator.clipboard.writeText(txt);msg('Copied.');}catch(e){msg('Could not copy. Select the text and copy it by hand.');}
   };
 })();
