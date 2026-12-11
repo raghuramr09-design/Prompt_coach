@@ -2,17 +2,18 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prompt Ruler: check your prompt and file size before you send it</title>
+<title>Prompt Coach: check your prompt and file size before you send it</title>
 <meta name="description" content="Free tool to write clearer AI prompts for work, study and daily life, with 50+ examples across professions, and to estimate the size (tokens) of your text, PDF, Excel, CSV, JSON and image files for Claude, ChatGPT and Gemini. Everything runs in your browser.">
 <meta name="theme-color" content="#4B2A66">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%234B2A66'/%3E%3Crect x='8' y='19' width='28' height='9' rx='2' fill='%23F2B01E'/%3E%3Cpath d='M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5' stroke='%234B2A66' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Prompt Ruler">
+<meta property="og:title" content="Prompt Coach">
 <meta property="og:description" content="Write a clearer AI prompt and see its size before you send it. Free, private, works with Claude, ChatGPT and Gemini.">
 <meta name="twitter:card" content="summary_large_image">
-<!-- LINK PREVIEW IMAGE: after you publish, add this line inside <head> with your real address, and upload og-image.png next to index.html:
-<meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPO/og-image.png">
--->
+<meta property="og:image" content="https://raghuramr09-design.github.io/Prompt_coach/Prompt_Ruler.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://raghuramr09-design.github.io/Prompt_coach/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
@@ -62,14 +63,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--in
 .ruler{position:sticky;top:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0 8px}
 .ruler .wrap{display:grid;grid-template-columns:auto 1fr;gap:2px 20px;align-items:end}
 .ruler .num{font-family:var(--f-head);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em;grid-row:1 / span 2}
-.saved{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px}
-.saved summary{cursor:pointer;font-weight:600}
-.saved ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
-.saved li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--paper)}
-.saved li .pv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
-.saved li .sc{font-size:13px;color:var(--muted);white-space:nowrap}
-.saved li button{padding:4px 10px;font-size:13px}
-.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px}
 .capRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.rpill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--c,var(--muted));color:var(--c,var(--muted));border-radius:999px;padding:2px 10px;font:700 13px var(--f-body);text-decoration:none;white-space:nowrap}.rpill:hover{background:var(--c);color:var(--paper)}.rpill[hidden]{display:none}
 .ruler .num small{display:block;font:500 13px var(--f-body);color:var(--muted);letter-spacing:0;margin-top:4px}
 .track{height:16px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;
@@ -198,7 +191,7 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
 <header class="top">
  <div class="brand">
   <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#4B2A66"/><rect x="8" y="19" width="28" height="9" rx="2" fill="#F2B01E"/><path d="M12 19v5M17 19v7M22 19v5M27 19v7M32 19v5" stroke="#4B2A66" stroke-width="2" stroke-linecap="round"/></svg>
-  <div><h1>Prompt Ruler</h1><p>Write a clearer prompt. See its size before you send it.</p></div>
+  <div><h1>Prompt Coach</h1><p>Write a clearer prompt. See its size before you send it.</p></div>
  </div>
  <div class="ctl">
   <label>AI you will use <select id="fam">
@@ -230,15 +223,6 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
    <button class="btn" id="copy" type="button">Copy prompt</button>
    <span id="ok" role="status"></span>
   </div>
-  <details class="saved" id="savedBox">
-   <summary id="savedSum">Saved prompts (0)</summary>
-   <p class="note" id="savedNote">Your last prompts are kept in this browser only. They are never uploaded.</p>
-   <ul id="savedList"></ul>
-   <div class="actions">
-    <label class="chk"><input type="checkbox" id="saveOn" checked> Save my prompts on this device</label>
-    <button class="btn" id="saveClear" type="button">Clear saved prompts</button>
-   </div>
-  </details>
   <div class="ba" id="ba" style="display:none">
    <h3 style="margin-top:0">Before and after <span class="note" id="baTok"></span></h3>
    <div class="cols" style="margin-top:8px"><div><div class="note">Your original</div><div class="box" id="baBefore"></div></div>
@@ -246,8 +230,6 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
    <p class="note key"><del>removed</del> <ins>added</ins></p>
    <div id="baChanges"></div>
    <div class="actions"><button class="btn" id="baRestore" type="button">Restore my original</button><button class="btn" id="baClose" type="button">Close</button></div>
-   <div class="actions"><button class="btn main" id="baCard" type="button">Download score card</button><button class="btn" id="baText" type="button">Copy as text</button><span id="baMsg" role="status" class="note"></span></div>
-   <p class="note">The card shows your prompt text. Remove names and private details before you share it.</p>
   </div>
  </section>
 
@@ -256,7 +238,6 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
   <div id="score" aria-live="polite"></div>
   <div class="dims" id="dims"></div>
   <div class="next" id="next" hidden></div>
-  <p class="note" id="scNote" hidden>This score checks how the prompt is written. It does not measure how good the answer will be or whether the facts are right.</p>
   <ul id="check"></ul>
   <ul id="tips"></ul>
   <p class="note" id="sideEmpty"></p>
@@ -343,12 +324,12 @@ footer a{color:var(--primary);text-decoration:underline}footer p{margin:8px 0}
  </section>
 </main>
 
-<noscript><p style="padding:16px;max-width:60ch;margin:0 auto">Prompt Ruler needs JavaScript. Please turn it on in your browser and reload this page.</p></noscript>
+<noscript><p style="padding:16px;max-width:60ch;margin:0 auto">Prompt Coach needs JavaScript. Please turn it on in your browser and reload this page.</p></noscript>
 <footer class="wrap">All counts are estimates, not exact: every AI uses its own tokenizer, and most do not publish it. Expect roughly &plusmn;20% for English and more for other languages. Image, PDF and file rules follow the published documentation of Anthropic, OpenAI and Google at the time of writing. Limits change, so check your AI&rsquo;s current documentation. Tips are simple rules.
 <p><strong>Private by design.</strong> Nothing you type or attach is uploaded or stored by this tool. Your AI, size limit and light or dark choice are saved on this device only. Like any website, the page loads its fonts from Google Fonts and its PDF and Excel readers from cdnjs, which can see your IP address. <span id="analyticsNote" hidden>Visits are counted anonymously (number of visits and country only) with GoatCounter, which uses no cookies and does not track individuals. Your prompt text and files are never sent to it.</span></p>
-<p>Prompt Ruler is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
+<p>Prompt Coach is an independent tool. It is not made by, or affiliated with, Anthropic, OpenAI or Google. Claude, ChatGPT and Gemini are trademarks of their owners.</p>
 <p id="visitCount" hidden></p>
-<p id="donline" hidden>Prompt Ruler is free. If it helped you, you can <a id="donlink" href="#" target="_blank" rel="noopener noreferrer">support it here</a>.</p>
+<p id="donline" hidden>Prompt Coach is free. If it helped you, you can <a id="donlink" href="#" target="_blank" rel="noopener noreferrer">support it here</a>.</p>
 </footer>
 <script>
 let fileTotal=0;
@@ -406,7 +387,6 @@ function update(){
   const hasText=t.value.trim().length>0;
   document.getElementById('sideEmpty').textContent=hasText?'':'Start typing and your checklist and tips will appear here.';
   const S=scorePrompt(t.value);
-  document.getElementById('scNote').hidden=!hasText;
   const rp=document.getElementById('rpill');
   if(hasText){rp.hidden=false;rp.style.setProperty('--c','var(--'+S.cls+')');rp.textContent='Prompt score '+S.total+'/100 · '+S.grade;rp.setAttribute('aria-label','Prompt score '+S.total+' out of 100, '+S.grade+'. Go to the details.');}else rp.hidden=true;
   const scEl=document.getElementById('score'),dEl=document.getElementById('dims'),nx=document.getElementById('next'),ck=document.getElementById('check');
@@ -771,7 +751,7 @@ famEl.onchange=async()=>{
 
   for(let i=0;i<files.length;i++){const x=files[i];if(!x.file)continue;
     try{files[i]=await analyse(x.file);}catch(e){}}
-  renderFiles();};ctxEl.onchange=()=>update();
+  renderFiles();};ctxEl.onchange=update;
 
 /* ============ IMAGE TOKENS (Claude vision docs: tokens = ceil(w/28) x ceil(h/28) after resize) ============ */
 function imgTokens(w,h,maxEdge,maxTok){
@@ -909,14 +889,13 @@ function renderBA(){
 }
 $('improve').onclick=()=>{
   if(!t.value.trim()){$('ok').textContent='Type a prompt first.';setTimeout(()=>$('ok').textContent='',2500);return;}
-  if(window.pcSave)pcSave(t.value);
   const r=improvePrompt(t.value);
   baseline=t.value;baChanges=r.changes;baAttention=r.attention;
   t.value=r.text;update();$('ba').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 $('baRestore').onclick=()=>{if(baseline!==null){t.value=baseline;baseline=null;update();}};
 $('baClose').onclick=()=>{baseline=null;update();};
-t.addEventListener('input',()=>update());
+t.addEventListener('input',update);
 
 const TPL={
  "Realistic help (new)":[
@@ -964,7 +943,6 @@ for(const g in TPL){const og=document.createElement('optgroup');og.label=g;
   tplEl.append(og);}
 tplEl.onchange=()=>{if(!tplEl.value)return;const [g,i]=tplEl.value.split('|');const x=TPL[g][i];t.value=x[1];tplTip.textContent='Tip: '+x[2];update();};
 document.getElementById('copy').onclick=async()=>{
-  if(window.pcSave)pcSave(t.value);
   try{await navigator.clipboard.writeText(t.value);document.getElementById('ok').textContent='Copied!';}
   catch(e){t.select();document.getElementById('ok').textContent='Press Ctrl+C to copy';}
 };
@@ -1495,133 +1473,5 @@ document.querySelectorAll('.tabs [role=tab]').forEach(tb=>{
   btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('pc_theme',root.dataset.theme);}catch(e){}label();};
   label();
 })();
-/* ============ SAVED PROMPTS (stored only in this browser) ============ */
-(function(){
-  const K_ON='pc_save',K_H='pc_hist',K_D='pc_draft',MAX=5;
-  const ls={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
-  const on=()=>ls.get(K_ON)!=='0';
-  const hist=()=>{try{const a=JSON.parse(ls.get(K_H)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.t==='string'):[];}catch(e){return [];}};
-  const listEl=$('savedList'),sumEl=$('savedSum'),chk=$('saveOn');
-  function render(){
-    const h=on()?hist():[];
-    sumEl.textContent='Saved prompts ('+h.length+')';
-    listEl.innerHTML='';
-    if(!h.length){const li=document.createElement('li');li.textContent=on()?'Nothing saved yet. A prompt is saved when you press Improve or Copy.':'Saving is off.';li.className='note';listEl.append(li);}
-    h.forEach((x,i)=>{
-      const li=document.createElement('li');
-      const pv=document.createElement('span');pv.className='pv';pv.textContent=x.t.replace(/\s+/g,' ');pv.title=x.t.slice(0,300);
-      const sc=document.createElement('span');sc.className='sc';sc.textContent=scorePrompt(x.t).total+'/100';
-      const use=document.createElement('button');use.type='button';use.className='btn';use.textContent='Use';
-      use.onclick=()=>{t.value=x.t;update();t.focus();};
-      const rm=document.createElement('button');rm.type='button';rm.className='btn';rm.textContent='Remove';rm.setAttribute('aria-label','Remove this saved prompt');
-      rm.onclick=()=>{const a=hist();a.splice(i,1);ls.set(K_H,JSON.stringify(a));render();};
-      li.append(pv,sc,use,rm);listEl.append(li);
-    });
-  }
-  window.pcSave=function(text){
-    if(!on()||!text||wordCount(text)<3)return;
-    const a=hist().filter(x=>x.t!==text);a.unshift({t:text,ts:Date.now()});
-    ls.set(K_H,JSON.stringify(a.slice(0,MAX)));render();
-  };
-  chk.checked=on();
-  chk.onchange=()=>{
-    if(chk.checked)ls.set(K_ON,'1');
-    else{ls.set(K_ON,'0');ls.del(K_H);ls.del(K_D);}
-    render();
-  };
-  $('saveClear').onclick=()=>{ls.del(K_H);ls.del(K_D);render();$('savedNote').textContent='Cleared. Nothing is saved on this device now.';};
-  // draft autosave
-  let timer=null;
-  const _upd=update;
-  update=function(){_upd.apply(this,arguments);clearTimeout(timer);timer=setTimeout(()=>{if(!on())return;if(t.value.trim())ls.set(K_D,t.value);else ls.del(K_D);},500);};
-  // restore last draft
-  if(on()&&!t.value.trim()){
-    const d=ls.get(K_D);
-    if(d&&d.trim()){t.value=d;$('savedNote').textContent='Your last prompt was restored. Your saved prompts stay in this browser only and are never uploaded.';}
-  }
-  render();
-})();
-
-/* ============ BEFORE / AFTER SCORE CARD ============ */
-(function(){
-  const msg=txt=>{$('baMsg').textContent=txt;setTimeout(()=>{$('baMsg').textContent='';},3500);};
-  const siteLink=()=>/^https?:/.test(location.protocol)?location.origin+location.pathname:'';
-  const gcol=v=>v>=75?'#17714B':v>=40?'#8F4B00':'#B3261E';
-  function wrap(ctx,text,maxW,maxLines){
-    const out=[];
-    String(text).split('\n').forEach(par=>{
-      const words=par.split(/\s+/).filter(Boolean);
-      if(!words.length){out.push('');return;}
-      let line='';
-      words.forEach(w=>{const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w;}else line=test;});
-      out.push(line);
-    });
-    if(out.length>maxLines){out.length=maxLines;out[maxLines-1]=out[maxLines-1].replace(/\s*\S*$/,'')+' ...';}
-    return out;
-  }
-  async function draw(){
-    if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
-    const before=baseline,after=t.value,sb=scorePrompt(before).total,sa=scorePrompt(after).total;
-    const W=1200,P=56,GAP=28,colW=(W-2*P-GAP)/2,LH=30,MAXL=9;
-    const F='"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif',H='"Bricolage Grotesque","Albert Sans",system-ui,sans-serif';
-    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
-    ctx.font='400 21px '+F;
-    const lb=wrap(ctx,before,colW-40,MAXL),la=wrap(ctx,after,colW-40,MAXL);
-    const rows=Math.max(lb.length,la.length,3),boxH=rows*LH+86;
-    const link=siteLink(),H0=104,scoreH=150,footH=link?110:84;
-    const Ht=H0+scoreH+boxH+footH;
-    cv.width=W;cv.height=Ht;
-    ctx.fillStyle='#F6F4FA';ctx.fillRect(0,0,W,Ht);
-    ctx.fillStyle='#4B2A66';ctx.fillRect(0,0,W,H0);
-    ctx.fillStyle='#fff';ctx.font='800 36px '+H;ctx.textBaseline='alphabetic';ctx.fillText('Prompt Ruler',P,66);
-    ctx.fillStyle='#F2B01E';ctx.font='600 22px '+F;ctx.textAlign='right';ctx.fillText('Before and after',W-P,64);ctx.textAlign='left';
-    // score row
-    let y=H0+34;
-    ctx.fillStyle='#5E536E';ctx.font='600 20px '+F;ctx.fillText('Prompt score',P,y);
-    y+=82;let x=P;
-    ctx.font='800 84px '+H;ctx.fillStyle=gcol(sb);ctx.fillText(String(sb),x,y);x+=ctx.measureText(String(sb)).width+22;
-    ctx.fillStyle='#5E536E';ctx.font='700 56px '+H;ctx.fillText('→',x,y-6);x+=ctx.measureText('→').width+22;
-    ctx.font='800 84px '+H;ctx.fillStyle=gcol(sa);ctx.fillText(String(sa),x,y);x+=ctx.measureText(String(sa)).width+12;
-    ctx.fillStyle='#5E536E';ctx.font='600 28px '+F;ctx.fillText('/ 100',x,y);x+=ctx.measureText('/ 100').width+24;
-    if(sa>sb){const tx='+'+(sa-sb)+' points';ctx.font='800 24px '+F;const w=ctx.measureText(tx).width+28;
-      ctx.fillStyle='#F2B01E';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y-40,w,44,22):ctx.rect(x,y-40,w,44);ctx.fill();
-      ctx.fillStyle='#231A2E';ctx.fillText(tx,x+14,y-9);}
-    // columns
-    const top=H0+scoreH;
-    [[before,lb,'Before',P,sb],[after,la,'After',P+colW+GAP,sa]].forEach(([full,lines,title,cx,sc])=>{
-      ctx.fillStyle='#fff';ctx.strokeStyle='#DAD2E6';ctx.lineWidth=2;
-      ctx.beginPath();ctx.roundRect?ctx.roundRect(cx,top,colW,boxH,16):ctx.rect(cx,top,colW,boxH);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#231A2E';ctx.font='700 21px '+F;
-      ctx.fillText(title+' · ~'+fmt(estimate(full))+' tokens',cx+20,top+38);
-      ctx.font='400 21px '+F;
-      lines.forEach((l,i)=>ctx.fillText(l,cx+20,top+80+i*LH));
-    });
-    // footer
-    let fy=top+boxH+42;
-    ctx.fillStyle='#5E536E';ctx.font='500 19px '+F;
-    ctx.fillText('The score checks how a prompt is written. It does not measure answer quality.',P,fy);
-    if(link){fy+=32;ctx.fillStyle='#4B2A66';ctx.font='700 21px '+F;ctx.fillText('Try it free: '+link,P,fy);}
-    return cv;
-  }
-  $('baCard').onclick=async()=>{
-    if(baseline===null)return;
-    try{
-      const cv=await draw();
-      cv.toBlob(b=>{
-        if(!b){msg('Could not make the card in this browser.');return;}
-        const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='prompt-coach-score-card.png';
-        document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-        msg('Card downloaded.');
-      },'image/png');
-    }catch(e){msg('Could not make the card in this browser.');}
-  };
-  $('baText').onclick=async()=>{
-    if(baseline===null)return;
-    const sb=scorePrompt(baseline).total,sa=scorePrompt(t.value).total,link=siteLink();
-    const txt='Prompt Ruler score: '+sb+' → '+sa+' / 100'+(sa>sb?' (+'+(sa-sb)+')':'')+'\n\nBEFORE (~'+fmt(estimate(baseline))+' tokens):\n'+baseline+'\n\nAFTER (~'+fmt(estimate(t.value))+' tokens):\n'+t.value+(link?'\n\nTry it free: '+link:'');
-    try{await navigator.clipboard.writeText(txt);msg('Copied.');}catch(e){msg('Could not copy. Select the text and copy it by hand.');}
-  };
-})();
-
 update();
 </script></body></html>
